@@ -23,20 +23,18 @@ export const WRONG = {
   prism: 'The prism wants a cradle, not that.',
 };
 
-/** Steps that follow once both the gate wheel and the air-valve are open: the cistern drains. */
 function drain(g, s, first) {
   return [
     { say: 'maren', text: first },
     { do: () => { setFlag(s, 'drained'); remember(s, 'solved', 'cistern'); g.audio.drain(); g.wipe(); } },
   ];
 }
-/** The ending, decided when the step runs: it needs the anchor, the prism and the open shutters all in place. */
 function finale(g, s) {
   return [{
     do: () => (hasFlag(s, 'ended') || !(hasFlag(s, 'anchorIn') && hasFlag(s, 'prismIn') && hasFlag(s, 'shuttersOpen')) ? [] : [
       { do: () => { setFlag(s, 'ended'); setFlag(s, 'running'); g.audio.dawn(); } },
       ...ENDING.slice(0, -1).map((text, i) => ({ say: i === 4 ? 'orlov' : i === 5 ? 'maren' : 'note', text })),
-      { do: () => { setFlag(s, 'dawn'); dropItem(s, 'prism'); g.audio.scene('dawn'); } },
+      { do: () => { setFlag(s, 'dawn'); g.audio.scene('dawn'); } },
       { say: 'note', text: ENDING[ENDING.length - 1] },
       { do: () => g.finale() },
     ]),
@@ -81,21 +79,18 @@ const HANDLERS = {
     ...finale(g, s),
   ]),
   'prism:cradle': (g, s) => (hasFlag(s, 'prismIn') ? [{ say: 'maren', text: 'The prism is in the cradle. It wants the light.' }] : [
-    { do: () => { setFlag(s, 'prismIn'); remember(s, 'solved', 'prism'); g.audio.prism(); } },
+    { do: () => { setFlag(s, 'prismIn'); remember(s, 'solved', 'prism'); dropItem(s, 'prism'); g.audio.prism(); } },
     ...(!hasFlag(s, 'anchorIn') ? [{ say: 'maren', text: 'The prism sits in the cradle, dark. With no anchor to hold the wheel, there is nothing for the light to do.' }]
       : !hasFlag(s, 'shuttersOpen') ? [{ say: 'maren', text: 'The prism sits in the cradle, dark. No light to catch. The shutters, Maren.' }]
         : [{ say: 'maren', text: 'The Amber Prism drops into the cradle like a word into a sentence.' }, ...finale(g, s)]),
   ]),
 };
-/** Steps for using `item` on hotspot `hs`: the story handler if there is one, else a gentle refusal. */
 export function useItemOn(game, item, hs) {
   const fn = HANDLERS[`${item}:${hs.id}`];
   return fn ? fn(game, game.state) : [{ say: 'maren', text: WRONG[item] }];
 }
 
 // ---- illustrated icons
-// Metal is painted as burnished brass: a gold gradient body, a thin dark edge for contrast against the
-// dark inventory slots, an ivory gleam along the upper side, and a soft warm halo behind.
 const brass = (c, x0, y0, x1, y1) => {
   const g = c.createLinearGradient(x0, y0, x1, y1);
   g.addColorStop(0, '#fbe39e');
@@ -103,7 +98,6 @@ const brass = (c, x0, y0, x1, y1) => {
   g.addColorStop(1, '#8c591a');
   return g;
 };
-/** A brass bar drawn along a path. */
 function bar(c, path, w, gleam = 0.18) {
   c.lineCap = c.lineJoin = 'round';
   c.strokeStyle = '#1a130b';
@@ -122,7 +116,6 @@ function bar(c, path, w, gleam = 0.18) {
   c.stroke();
   c.restore();
 }
-/** A filled brass plate with a thin dark edge. */
 function plate(c, path, x0, y0, x1, y1) {
   c.fillStyle = brass(c, x0, y0, x1, y1);
   path();
@@ -157,7 +150,6 @@ function boss(c, x, y, r) {
   c.lineWidth = 2;
   c.stroke();
 }
-/** Draw an item's icon centred on (x, y); `s` scales the 60-pixel icon. */
 export function drawItemIcon(c, id, x, y, s = 1) {
   c.save();
   c.translate(x, y);

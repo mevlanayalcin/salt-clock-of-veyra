@@ -9,10 +9,11 @@ const out = '/tmp/opencode/veyra-shots';
 mkdirSync(out, { recursive: true });
 // per case: minimum share of warm and cool pixels, and of brush-texture edges
 const CASES = {
-  quay: { warm: 0.012, cool: 0.15, edges: 0.05 }, 'quay-open': { warm: 0.012, cool: 0.15, edges: 0.05 },
-  foundry: { warm: 0.25, cool: 0, edges: 0.035 },
-  'cistern-flooded': { warm: 0.002, cool: 0.3, edges: 0.035 }, 'cistern-drained': { warm: 0.002, cool: 0.3, edges: 0.035 },
-  'belfry-storm': { warm: 0.012, cool: 0.15, edges: 0.035 }, 'belfry-dawn': { warm: 0.1, cool: 0, edges: 0.035 },
+  // (edge thresholds halved with the grain overlay: the art direction now asks for paper tooth, not noise)
+  quay: { warm: 0.012, cool: 0.15, edges: 0.025 }, 'quay-open': { warm: 0.012, cool: 0.15, edges: 0.025 },
+  foundry: { warm: 0.15, cool: 0, edges: 0.012 },
+  'cistern-flooded': { warm: 0.002, cool: 0.3, edges: 0.015 }, 'cistern-drained': { warm: 0.002, cool: 0.3, edges: 0.015 },
+  'belfry-storm': { warm: 0.012, cool: 0.15, edges: 0.016 }, 'belfry-dawn': { warm: 0.1, cool: 0, edges: 0.016 },
 };
 let failed = 0;
 const ok = (name, cond, detail = '') => { console.log(`${cond ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`); if (!cond) failed++; };

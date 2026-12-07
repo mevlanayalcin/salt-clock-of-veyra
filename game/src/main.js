@@ -4,13 +4,13 @@ import { createActor, walkTo, updateActor, drawActor } from './character.js';
 import { createState, hasFlag, toggleHold } from './state.js';
 import { ROOMS, hotspotAt, verbFor, verbKey, interact, inspect, enterRoom, drawRoom } from './world.js';
 import { createAudio } from './audio.js';
-import { drawUI, slotAt, choiceAt } from './ui.js';
+import { drawUI, slotAt, choiceAt, SLOT_X, SLOT_Y, SLOT, SLOT_STEP } from './ui.js';
 
 const cv = document.getElementById('stage');
 const c = cv.getContext('2d');
 const STEP = 1 / 60;
 const game = {
-  state: createState(), rooms: ROOMS, maren: createActor('maren', 540, 566), orlov: createActor('orlov', 884, 508),
+  state: createState(), rooms: ROOMS, ui: { SLOT_X, SLOT_Y, SLOT, SLOT_STEP }, maren: createActor('maren', 540, 566), orlov: createActor('orlov', 884, 508),
   mode: 'title', t: 0, mouse: { x: 640, y: 420, in: true }, hover: null, hoverVerb: 'walk', hoverSlot: -1, focus: null, tip: '',
   reveal: false, help: false, seq: [], step: null, busy: false, lock: false, plate: null, choices: null, menu: null, sel: 0, choiceY: 0,
   fade: 0, fadeTo: 0, after: null, flash: 0, card: null, spin: 0, audio: createAudio(),
@@ -33,6 +33,8 @@ function next() {
     game.lock = false;
     game.step = null;
     game.state.held = null; // whatever was in hand goes back to the belt when the action is done
+    game.maren.pose = 'idle';
+    game.maren.inHand = null;
     if (game.plate) game.plate.linger = 7;
     return;
   }
@@ -93,8 +95,10 @@ function useHotspot(hs, item, hurry, look = false) {
   m.onArrive = () => {
     const cx = hs.hit[0] + hs.hit[2] / 2, cy = hs.hit[1] + hs.hit[3] / 2;
     if (Math.abs(cx - m.x) > 4) m.face = cx < m.x ? -1 : 1;
-    m.aim = Math.max(0.4, Math.min(2.5, Math.atan2(Math.abs(cx - m.x), m.y - 138 * m.scale - cy)));
+    m.aim = Math.max(0.5, Math.min(2.9, Math.atan2(Math.abs(cx - m.x), cy - (m.y - 138 * m.scale)))); // 0 hangs down, PI/2 points ahead, PI reaches up
+    m.pose = hs.pose ?? 'idle';
     m.poseT = item ? 2.6 : 0.9;
+    m.inHand = item;
     run(look ? inspect(game, hs) : interact(game, hs, item));
   };
   walkTo(m, hs.stand[0], hs.stand[1], hurry, room);

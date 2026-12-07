@@ -37,7 +37,7 @@ function driver(page, mode) {
     if (item) {
       const i = await ev(`veyra.state.inv.indexOf(${JSON.stringify(item)})`);
       if (i < 0) throw new Error(`not carrying ${item}`);
-      if (mode === 'mouse') await page.click(329 + i * 106 + 46, 667);
+      if (mode === 'mouse') { const u = await ev('veyra.ui'); await page.click(u.SLOT_X + i * u.SLOT_STEP + u.SLOT / 2, u.SLOT_Y + u.SLOT / 2); }
       else await page.key(String(i + 1));
       await page.sleep(40);
     }

@@ -14,7 +14,7 @@ const idle = () => page.waitFor('!veyra.maren.moving && veyra.fade === 0', { tim
 const skip = async () => { for (let i = 0; i < 800 && (await ev('veyra.busy && !veyra.choices')); i++) { await page.key(' '); await page.sleep(25); } };
 const settle = async () => { for (let i = 0; i < 40; i++) { await idle(); await skip(); if (await ev('!veyra.busy || !!veyra.choices')) return; } };
 const centre = (id) => ev(`(() => { const h = veyra.rooms[veyra.state.room].hotspots.find((h) => h.id === ${JSON.stringify(id)}); return [h.hit[0] + h.hit[2] / 2, h.hit[1] + h.hit[3] / 2]; })()`);
-const hold = async (item) => { const i = await ev(`veyra.state.inv.indexOf(${JSON.stringify(item)})`); if (i < 0) throw new Error(`not carrying ${item}`); await page.click(329 + i * 106 + 46, 667); await page.sleep(40); };
+const hold = async (item) => { const i = await ev(`veyra.state.inv.indexOf(${JSON.stringify(item)})`), u = await ev('veyra.ui'); if (i < 0) throw new Error(`not carrying ${item}`); await page.click(u.SLOT_X + i * u.SLOT_STEP + u.SLOT / 2, u.SLOT_Y + u.SLOT / 2); await page.sleep(40); };
 const act = async (id, { item = null, at = null } = {}) => {
   if (item) await hold(item);
   const [x, y] = at ?? (await centre(id));
@@ -52,10 +52,8 @@ try {
   await page.waitFor('!veyra.card', { timeout: 15000, label: 'room card fades' });
   await page.click(885, 407);
   await line("You've got the skiff's handle");
-  await page.key('h');
-  await page.move(520, 300);
+  await page.move(885, 420);
   await snap('01-quay-cover.jpg');
-  await page.key('h');
   await page.key(' ');
   await choose(6);
   await act('sluice', { item: 'winch' });

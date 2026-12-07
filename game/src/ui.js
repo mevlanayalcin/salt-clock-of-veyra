@@ -1,12 +1,13 @@
-// ui.js — everything drawn over the scene: dialogue plate, choices, inventory strip, hotspot glints,
-// the contextual verb cursor, room cards and the title, help and ending cards.
-import { W, H, FONT, TAU, glow } from './painter.js';
-import { ITEMS, drawItemIcon } from './inventory.js';
+// ui.js — everything drawn over the scene: the dialogue plate with its portraits, choices, the HUD strip
+// (room crest, inventory, keycaps), hotspot glints, the verb cursor, and the title, help and ending cards.
+import { W, H, FONT, TAU, glow, tracePath } from './painter.js';
+import { drawItemIcon } from './inventory.js';
 import { SPEAKER, FINALE } from './dialogue.js';
 import { ROOMS } from './world.js';
 
-export const SLOT_X = 329, SLOT_Y = 621, SLOT = 92, SLOT_STEP = 106;
-const PLATE_X = 150, PLATE_W = 980, TEXT_W = 900, STRIP_Y = 612;
+export const SLOT_X = 371, SLOT_Y = 636, SLOT = 78, SLOT_STEP = 92;
+const PLATE_X = 150, PLATE_W = 980, TEXT_X = 248, TEXT_W = 856, STRIP_Y = 630;
+const CHAPTER = { quay: ['I', 'HARBOR QUAY'], foundry: ['II', 'BELL FOUNDRY'], cistern: ['III', 'SUNKEN CISTERN'], belfry: ['IV', 'CLOCK BELFRY'] };
 export const HELP = [
   ['Click', 'walk, inspect, take, talk, go'], ['Right-click', 'look at anything'], ['Double-click', 'hurry'],
   ['Click an item', 'hold it, then click a hotspot to use it'], ['1 - 6', 'hold or put back an item'], ['Esc', 'put back / close'],
@@ -19,7 +20,6 @@ export function slotAt(x, y) {
   const i = Math.floor((x - SLOT_X) / SLOT_STEP);
   return i >= 0 && i < 6 && (x - SLOT_X) % SLOT_STEP <= SLOT ? i : -1;
 }
-/** Index of the dialogue choice under (x, y), or -1. */
 export function choiceAt(g, x, y) {
   const n = g.choices?.length ?? 0;
   for (let i = 0; i < n; i++) if (x >= PLATE_X && x <= PLATE_X + 560 && y >= g.choiceY + 6 + i * 36 && y < g.choiceY + 40 + i * 36) return i;
@@ -36,15 +36,31 @@ export function wrapText(c, text, maxW) {
   }
   return out;
 }
+function balance(c, text, maxW) {
+  const lines = wrapText(c, text, maxW);
+  if (lines.length < 2) return lines;
+  const widest = Math.max(...text.split(' ').map((w) => c.measureText(w).width));
+  const even = wrapText(c, text, Math.min(maxW, Math.max(widest, (c.measureText(text).width / lines.length) * 1.08)));
+  return even.length === lines.length ? even : lines;
+}
+const brass = (c, x0, y0, x1, y1) => {
+  const g = c.createLinearGradient(x0, y0, x1, y1);
+  g.addColorStop(0, '#fbe39e');
+  g.addColorStop(0.5, '#dfa23e');
+  g.addColorStop(1, '#8c591a');
+  return g;
+};
+const fill = (c, pts, style, smooth) => { c.fillStyle = style; tracePath(c, pts, smooth); c.fill(); };
+const dot = (c, x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
 function panel(c, x, y, w, h, r = 10) {
-  c.fillStyle = 'rgba(9,14,32,0.9)';
+  c.fillStyle = 'rgba(9,14,32,0.92)';
   c.beginPath(); c.roundRect(x, y, w, h, r); c.fill();
   const g = c.createLinearGradient(0, y, 0, y + h);
   g.addColorStop(0, 'rgba(255,200,120,0.12)');
   g.addColorStop(1, 'rgba(255,200,120,0)');
   c.fillStyle = g;
   c.fill();
-  c.strokeStyle = '#c9994a';
+  c.strokeStyle = brass(c, x, y, x + w, y + h);
   c.lineWidth = 2;
   c.beginPath(); c.roundRect(x, y, w, h, r); c.stroke();
   c.strokeStyle = 'rgba(255,220,160,0.22)';
@@ -67,88 +83,6 @@ function sparkle(c, x, y, r, a) {
   }
   c.restore();
 }
-
-function drawPlate(c, g, t) {
-  const p = g.plate;
-  if (!p || g.mode === 'title') return 0;
-  const note = p.who === 'note';
-  c.font = `${note ? 'italic ' : ''}29px ${FONT}`;
-  const lines = wrapText(c, p.text, TEXT_W), h = 34 + lines.length * 35, y = 8;
-  c.save();
-  c.globalAlpha = p.linger > 0 && !g.busy ? Math.min(1, p.linger) : 1;
-  panel(c, PLATE_X, y, PLATE_W, h);
-  if (!note) {
-    c.letterSpacing = '3px';
-    label(c, SPEAKER[p.who], PLATE_X + 40, y + 25, 15, '#e8b45a', 'left', false, 600);
-    c.letterSpacing = '0px';
-  }
-  c.font = `${note ? 'italic ' : ''}29px ${FONT}`;
-  c.textAlign = 'left';
-  c.fillStyle = note ? '#cfd9ea' : '#fff1d6';
-  const shown = p.text.slice(0, Math.floor(p.shown));
-  let left = shown.length;
-  lines.forEach((line, i) => {
-    const part = line.slice(0, Math.max(0, left));
-    left -= line.length;
-    c.fillText(part, PLATE_X + 40, y + 57 + i * 35);
-  });
-  if (g.busy && p.shown >= p.text.length && Math.sin(t * 6) > -0.3) {
-    c.fillStyle = '#ffc46a';
-    c.beginPath(); c.moveTo(PLATE_X + PLATE_W - 36, y + h - 24); c.lineTo(PLATE_X + PLATE_W - 24, y + h - 16); c.lineTo(PLATE_X + PLATE_W - 36, y + h - 8); c.fill();
-  }
-  c.restore();
-  return y + h;
-}
-function drawChoices(c, g, t, y0) {
-  if (!g.choices) return;
-  const n = g.choices.length, y = y0 + 8;
-  g.choiceY = y;
-  panel(c, PLATE_X, y, 560, 12 + n * 36);
-  g.choices.forEach((ch, i) => {
-    const on = i === g.sel || i === choiceAt(g, g.mouse.x, g.mouse.y), yy = y + 6 + i * 36;
-    if (on) { c.fillStyle = 'rgba(255,176,64,0.24)'; c.beginPath(); c.roundRect(PLATE_X + 6, yy, 548, 34, 6); c.fill(); }
-    label(c, `${i + 1}.`, PLATE_X + 22, yy + 24, 20, '#e8b45a');
-    label(c, ch.label, PLATE_X + 54, yy + 24, 22, on ? '#fff6e0' : '#e6dcc6');
-  });
-}
-function drawStrip(c, g, t) {
-  const s = g.state;
-  c.fillStyle = 'rgba(6,10,24,0.92)';
-  c.fillRect(0, STRIP_Y, W, H - STRIP_Y);
-  const gr = c.createLinearGradient(0, STRIP_Y, 0, H);
-  gr.addColorStop(0, 'rgba(255,196,110,0.16)');
-  gr.addColorStop(0.25, 'rgba(255,196,110,0)');
-  c.fillStyle = gr;
-  c.fillRect(0, STRIP_Y, W, H - STRIP_Y);
-  c.fillStyle = '#c9994a';
-  c.fillRect(0, STRIP_Y, W, 2);
-  for (let i = 0; i < 6; i++) {
-    const x = SLOT_X + i * SLOT_STEP, id = s.inv[i], held = id && id === s.held, over = i === g.hoverSlot;
-    c.fillStyle = held ? 'rgba(255,176,64,0.3)' : over ? 'rgba(70,88,130,0.85)' : 'rgba(34,46,78,0.85)';
-    c.beginPath(); c.roundRect(x, SLOT_Y, SLOT, SLOT, 9); c.fill();
-    c.strokeStyle = held ? '#ffc46a' : 'rgba(201,153,74,0.65)';
-    c.lineWidth = held ? 3 : 1.5;
-    c.stroke();
-    if (id) drawItemIcon(c, id, x + 46, SLOT_Y + 50, 1.32);
-    label(c, String(i + 1), x + 8, SLOT_Y + 18, 13, 'rgba(255,220,160,0.6)');
-  }
-  c.letterSpacing = '2px';
-  label(c, 'INVENTORY', 28, STRIP_Y + 34, 14, '#e8b45a', 'left', false, 600);
-  c.letterSpacing = '0px';
-  const held = s.held ?? (g.hoverSlot >= 0 ? s.inv[g.hoverSlot] : null);
-  if (held) {
-    label(c, ITEMS[held].name, 28, STRIP_Y + 62, 19, '#fff1d6');
-    label(c, s.held ? 'in hand · Esc puts it back' : 'click to hold', 28, STRIP_Y + 86, 15, '#b9c4d8', 'left', true);
-  } else label(c, 'empty-handed', 28, STRIP_Y + 62, 17, '#8f9bb3', 'left', true);
-  const lines = [['H', 'hotspots'], ['M', g.audio.muted ? 'sound off' : 'sound on'], ['?', 'help']];
-  lines.forEach(([k, v], i) => {
-    c.fillStyle = 'rgba(201,153,74,0.22)';
-    c.beginPath(); c.roundRect(972, STRIP_Y + 16 + i * 27, 24, 22, 5); c.fill();
-    label(c, k, 984, SLOT_Y + 33 + i * 27, 15, '#ffd9a0', 'center', false, 600);
-    label(c, v, 1006, SLOT_Y + 33 + i * 27, 16, '#c9d2e2');
-  });
-}
-/** The hotspot marker shown when all hotspots are revealed: a small four-point brass compass star in a warm halo. */
 function medallion(c, x, y, a, t) {
   c.save();
   c.globalCompositeOperation = 'lighter';
@@ -169,11 +103,7 @@ function medallion(c, x, y, a, t) {
     c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr);
   }
   c.closePath();
-  const g = c.createLinearGradient(-r, -r, r, r);
-  g.addColorStop(0, '#fff6d6');
-  g.addColorStop(0.45, '#f0c060');
-  g.addColorStop(1, '#a86c1e');
-  c.fillStyle = g;
+  c.fillStyle = brass(c, -r, -r, r, r);
   c.fill();
   c.strokeStyle = '#1a130b';
   c.lineWidth = 1.3;
@@ -183,7 +113,168 @@ function medallion(c, x, y, a, t) {
   c.beginPath(); c.moveTo(0, -3.8); c.lineTo(2.8, 0); c.lineTo(0, 3.8); c.lineTo(-2.8, 0); c.closePath(); c.fill();
   c.restore();
 }
-/** A soft lantern-rim aura around the hotspot under the cursor. */
+function portrait(c, who, x, y, s) {
+  c.save();
+  c.beginPath(); c.roundRect(x, y, s, s, 8); c.clip();
+  c.translate(x, y);
+  c.scale(s / 68, s / 68);
+  if (who === 'orlov') {
+    c.fillStyle = '#3a1c10';
+    c.fillRect(0, 0, 68, 68);
+    glow(c, 60, 62, 44, '#ffb040', 0.6, 'screen');
+    fill(c, [[-6, 72], [2, 50], [20, 44], [48, 44], [66, 50], [74, 72]], '#27364d', true);
+    fill(c, [[40, 44], [48, 44], [66, 50], [74, 72], [46, 72]], 'rgba(132,150,184,0.75)', true);
+    fill(c, [[14, 30], [34, 26], [51, 30], [53, 46], [43, 62], [32, 67], [21, 60], [13, 44]], '#a9a294', true);
+    fill(c, [[18, 30], [34, 27], [49, 30], [50, 45], [41, 60], [32, 64], [23, 58], [16, 44]], '#d6cfc0', true);
+    fill(c, [[34, 28], [49, 30], [50, 45], [41, 60], [34, 63]], 'rgba(255,248,226,0.7)', true);
+    fill(c, [[18, 15], [48, 15], [50, 33], [34, 40], [18, 33]], '#e2b08a', true);
+    fill(c, [[34, 15], [48, 15], [50, 33], [38, 39]], 'rgba(246,208,168,0.7)', true);
+    fill(c, [[40, 22], [49, 30], [40, 32]], '#f0c49a');
+    dot(c, 38, 23, 1.7, '#2a1a14');
+    c.strokeStyle = '#ddd6c6';
+    c.lineWidth = 2.6;
+    c.beginPath(); c.moveTo(33, 18.5); c.lineTo(43, 19.5); c.stroke();
+    fill(c, [[29, 33], [42, 31], [53, 36], [42, 39], [31, 38]], '#f4ecd8', true);
+    fill(c, [[13, 16], [15, 4], [52, 3], [55, 16]], '#1b2434', true);
+    fill(c, [[30, 14], [63, 15], [59, 20], [34, 19]], '#0f1520', true);
+    dot(c, 40, 9, 3.2, '#e6b866');
+  } else if (who === 'maren') {
+    c.fillStyle = '#12305c';
+    c.fillRect(0, 0, 68, 68);
+    glow(c, 6, 64, 44, '#ffb040', 0.4, 'screen');
+    fill(c, [[-6, 72], [4, 52], [22, 46], [46, 46], [64, 52], [74, 72]], '#c8862a', true);
+    fill(c, [[-6, 72], [4, 52], [22, 46], [30, 50], [20, 72]], 'rgba(246,197,106,0.7)', true);
+    fill(c, [[20, 44], [34, 40], [48, 44], [46, 54], [34, 58], [22, 54]], '#b8443a', true);
+    dot(c, 13, 17, 9, '#4a2a1c');
+    fill(c, [[16, 34], [14, 14], [30, 6], [48, 12], [50, 30], [34, 40]], '#4a2a1c', true);
+    fill(c, [[22, 18], [46, 16], [48, 34], [38, 42], [26, 38]], '#f0c8a0', true);
+    fill(c, [[45, 24], [53, 31], [45, 33]], '#eec09a');
+    dot(c, 41, 25, 1.7, '#2a1a14');
+    c.strokeStyle = '#4a2a1c';
+    c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(36, 20.5); c.lineTo(45, 21); c.stroke();
+    c.strokeStyle = '#a85a4a';
+    c.beginPath(); c.moveTo(40, 36); c.lineTo(45, 35.5); c.stroke();
+    c.strokeStyle = '#e6b866';
+    c.lineWidth = 2;
+    c.beginPath(); c.moveTo(16, 14); c.lineTo(48, 10); c.stroke();
+    dot(c, 45, 10, 3.4, 'rgba(200,240,245,0.85)');
+  } else {
+    c.fillStyle = '#0e1836';
+    c.fillRect(0, 0, 68, 68);
+    medallion(c, 34, 34, 1, 0);
+  }
+  c.restore();
+  c.lineJoin = 'round';
+  c.strokeStyle = '#1a130b';
+  c.lineWidth = 6;
+  c.beginPath(); c.roundRect(x, y, s, s, 8); c.stroke();
+  c.strokeStyle = brass(c, x, y, x + s, y + s);
+  c.lineWidth = 3.5;
+  c.stroke();
+}
+function drawPlate(c, g, t) {
+  const p = g.plate;
+  if (!p || g.mode === 'title') return 10;
+  const note = p.who === 'note';
+  c.font = `600 25px ${FONT}`;
+  const lines = balance(c, p.text, TEXT_W), h = Math.max(84, 30 + lines.length * 27), y = 10;
+  c.save();
+  c.globalAlpha = p.linger > 0 && !g.busy ? Math.min(1, p.linger) : 1;
+  panel(c, PLATE_X, y, PLATE_W, h);
+  portrait(c, p.who, PLATE_X + 10, y + 8, 68);
+  if (!note) {
+    c.letterSpacing = '3px';
+    label(c, SPEAKER[p.who], TEXT_X, y + 21, 13, '#e8b45a', 'left', false, 600);
+    c.letterSpacing = '0px';
+  }
+  c.font = `${note ? 'italic ' : ''}600 25px ${FONT}`;
+  c.textAlign = 'left';
+  c.fillStyle = note ? '#cfd9ea' : '#fff1d6';
+  const shown = p.text.slice(0, Math.floor(p.shown));
+  let left = shown.length;
+  lines.forEach((line, i) => {
+    const part = line.slice(0, Math.max(0, left));
+    left -= line.length;
+    c.fillText(part, TEXT_X, y + 48 + i * 27);
+  });
+  if (g.busy && p.shown >= p.text.length && Math.sin(t * 6) > -0.3) {
+    c.fillStyle = '#ffc46a';
+    c.beginPath(); c.moveTo(PLATE_X + PLATE_W - 34, y + h - 21); c.lineTo(PLATE_X + PLATE_W - 23, y + h - 14); c.lineTo(PLATE_X + PLATE_W - 34, y + h - 7); c.fill();
+  }
+  c.restore();
+  return y + h;
+}
+function drawChoices(c, g, t, y0) {
+  if (!g.choices) return;
+  const n = g.choices.length, y = y0 + 8;
+  g.choiceY = y;
+  panel(c, PLATE_X, y, 560, 12 + n * 36);
+  g.choices.forEach((ch, i) => {
+    const on = i === g.sel || i === choiceAt(g, g.mouse.x, g.mouse.y), yy = y + 6 + i * 36;
+    if (on) { c.fillStyle = 'rgba(255,176,64,0.24)'; c.beginPath(); c.roundRect(PLATE_X + 6, yy, 548, 34, 6); c.fill(); }
+    label(c, `${i + 1}.`, PLATE_X + 22, yy + 24, 20, '#e8b45a');
+    label(c, ch.label, PLATE_X + 54, yy + 24, 22, on ? '#fff6e0' : '#e6dcc6');
+  });
+}
+function crest(c, room, x, y) {
+  const [num, title] = CHAPTER[room];
+  panel(c, x, y, 322, 62, 8);
+  dot(c, x + 31, y + 31, 20, '#0e1836');
+  c.strokeStyle = brass(c, x + 11, y + 11, x + 51, y + 51);
+  c.lineWidth = 2;
+  c.beginPath(); c.arc(x + 31, y + 31, 20, 0, TAU); c.stroke();
+  label(c, num, x + 31, y + 38, num.length > 2 ? 17 : 21, '#fbe39e', 'center', false, 600);
+  c.letterSpacing = '2px';
+  label(c, title, x + 64, y + 29, 17, '#f6dca0', 'left', false, 600);
+  c.letterSpacing = '1.5px';
+  label(c, 'THE SALT CLOCK OF VEYRA', x + 64, y + 51, 10.5, '#b9a070', 'left', false, 600);
+  c.letterSpacing = '0px';
+  c.strokeStyle = 'rgba(201,153,74,0.6)';
+  c.lineWidth = 1;
+  c.beginPath(); c.moveTo(x + 64, y + 37); c.lineTo(x + 180, y + 37); c.moveTo(x + 196, y + 37); c.lineTo(x + 306, y + 37); c.stroke();
+  fill(c, [[x + 188, y + 33], [x + 192, y + 37], [x + 188, y + 41], [x + 184, y + 37]], '#dfa23e');
+}
+function drawStrip(c, g, t) {
+  const s = g.state, y = STRIP_Y;
+  c.fillStyle = 'rgba(6,10,24,0.94)';
+  c.fillRect(0, y, W, H - y);
+  const g2 = c.createLinearGradient(0, y, 0, H);
+  g2.addColorStop(0, 'rgba(255,196,110,0.16)');
+  g2.addColorStop(0.25, 'rgba(255,196,110,0)');
+  c.fillStyle = g2;
+  c.fillRect(0, y, W, H - y);
+  c.fillStyle = brass(c, 0, y, W, y + 2);
+  c.fillRect(0, y, W, 2);
+  crest(c, s.room, 16, y + 14);
+  for (let i = 0; i < 6; i++) {
+    const x = SLOT_X + i * SLOT_STEP, id = s.inv[i], held = id && id === s.held, over = i === g.hoverSlot;
+    c.fillStyle = held ? 'rgba(255,176,64,0.3)' : 'rgba(14,20,40,0.96)';
+    c.beginPath(); c.roundRect(x, SLOT_Y, SLOT, SLOT, 9); c.fill();
+    const well = c.createLinearGradient(0, SLOT_Y, 0, SLOT_Y + SLOT);
+    well.addColorStop(0, 'rgba(0,0,0,0.5)');
+    well.addColorStop(0.35, 'rgba(0,0,0,0)');
+    c.fillStyle = well;
+    c.fill();
+    c.strokeStyle = held ? '#ffc46a' : over ? '#f6dca0' : 'rgba(201,153,74,0.55)';
+    c.lineWidth = held ? 3 : 1.5;
+    c.stroke();
+    if (id) drawItemIcon(c, id, x + 39, SLOT_Y + 42, 1.05);
+    label(c, String(i + 1), x + 8, SLOT_Y + 18, 12, 'rgba(246,220,160,0.7)', 'left', false, 600);
+  }
+  [['H', 'Hints'], ['M', g.audio.muted ? 'Muted' : 'Sound'], ['?', 'Help']].forEach(([k, v], i) => {
+    const x = 950 + i * 104, yy = y + 30;
+    c.fillStyle = 'rgba(14,20,40,0.96)';
+    c.beginPath(); c.roundRect(x, yy, 94, 30, 15); c.fill();
+    c.strokeStyle = brass(c, x, yy, x + 94, yy + 30);
+    c.lineWidth = 1.5;
+    c.stroke();
+    c.fillStyle = brass(c, x + 5, yy + 5, x + 27, yy + 25);
+    c.beginPath(); c.roundRect(x + 5, yy + 5, 22, 20, 5); c.fill();
+    label(c, k, x + 16, yy + 20, 14, '#1a130b', 'center', false, 700);
+    label(c, v, x + 35, yy + 20, 15, '#e6dcc6');
+  });
+}
 function aura(c, cx, cy, rx, ry) {
   c.save();
   c.globalCompositeOperation = 'lighter';
@@ -197,7 +288,6 @@ function aura(c, cx, cy, rx, ry) {
   c.beginPath(); c.arc(0, 0, rx * 1.06, 0, TAU); c.fill();
   c.restore();
 }
-/** Four small brass corner-ticks framing the hotspot under the cursor. */
 function ticks(c, [x, y, w, h], t) {
   const m = Math.max(8, Math.min(20, w * 0.16, h * 0.16)), p = 5 + Math.sin(t * 4) * 1.5;
   c.lineCap = c.lineJoin = 'round';
@@ -246,7 +336,7 @@ function drawCursor(c, g, t) {
 }
 function drawCard(c, g, t) {
   const k = g.card;
-  if (!k || g.mode === 'title') return;
+  if (!k || g.mode === 'title' || g.plate) return;
   const a = Math.min(1, k.t * 2, (5 - k.t) * 1.5);
   if (a <= 0) return;
   c.save();
@@ -289,7 +379,6 @@ function drawFinale(c, g, t) {
   if (Math.sin(t * 2.4) > -0.4) label(c, 'click to walk the dawn', 640, 470, 19, '#e6dcc6', 'center', true);
 }
 
-/** The whole overlay for one frame. */
 export function drawUI(c, g, t) {
   if (g.fade > 0) { c.fillStyle = `rgba(4,7,18,${g.fade})`; c.fillRect(0, 0, W, H); }
   if (g.flash > 0) { c.fillStyle = `rgba(60,220,205,${g.flash * 0.7})`; c.fillRect(0, 0, W, H); }

@@ -71,7 +71,6 @@ export function createAudio() {
   }
   const api = {
     get muted() { return muted; },
-    /** Call from a user gesture: creates and resumes the audio context. */
     unlock() {
       if (!ensure()) return;
       if (ctx.state === 'suspended') ctx.resume();
@@ -80,7 +79,6 @@ export function createAudio() {
       muted = off;
       if (ctx) master.gain.setTargetAtTime(off ? 0 : 0.5, now(), 0.05);
     },
-    /** Cross-fade the ambience beds to the room's mix. */
     scene(name) {
       if (!ensure()) return;
       const mix = SCENES[name] ?? SCENES.quay;
@@ -91,7 +89,6 @@ export function createAudio() {
         beds[k].depth.gain.setTargetAtTime(mix[k] * 0.45, now(), 0.6);
       }
     },
-    /** Per-frame randomness: fire crackle and water drips. */
     update(dt) {
       if (!ctx) return;
       crackle -= dt;
@@ -105,7 +102,6 @@ export function createAudio() {
     pickup() { if (ctx) { tone(660, now(), 0.12, 0.09, 'triangle'); tone(990, now() + 0.09, 0.22, 0.09, 'triangle'); } },
     chime() { if (ctx) [880, 1108.7, 1318.5].forEach((f, i) => tone(f, now() + i * 0.08, 0.7, 0.07)); },
     clank() { if (ctx) { [196, 331, 497].forEach((f) => tone(f, now(), 0.22, 0.11, 'triangle')); burst(now(), 0.04, 0.22, 'bandpass', 900); } },
-    /** The Tide-Bell: a low F with the inharmonic partials of cast bronze. */
     bell() {
       if (!ctx) return;
       const t = now(), f = 174.6;
@@ -135,7 +131,6 @@ export function createAudio() {
     },
     crank() { if (ctx) for (let i = 0; i < 10; i++) burst(now() + i * 0.11, 0.03, 0.2, 'bandpass', 1900 + i * 60, 6); },
     prism() { if (ctx) [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, now() + i * 0.07, 1.6, 0.045)); },
-    /** The Salt Clock restarts: a slow warm chord over the bell. */
     dawn() {
       if (!ctx) return;
       const t = now();

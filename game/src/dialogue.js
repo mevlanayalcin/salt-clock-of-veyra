@@ -21,7 +21,6 @@ export const DRAINED = 'The water is gone. The tide-pool glows turquoise in the 
 
 // ---- looking at things
 export const LOOKS = {
-  // Tide-Gate Quay
   clock: (s) => (f(s, 'dawn') ? ['The hands are moving again. Ten past four, and eleven past, and twelve. I could watch that all day.']
     : ["The Salt Clock. Bronze hands stopped at ten past four, the amber dial still glowing from some light I can't see.", "The hands haven't moved. The tide has. It's already licking the third step down."]),
   brazier: ["Orlov's coal brazier, banked high. He feeds it the way other men feed a grudge.", 'The coals have burned down to a red heart. He has been here a while.'],
@@ -37,7 +36,6 @@ export const LOOKS = {
   door: (s) => (f(s, 'lockOpen') ? ['The tide-lock stands open. The stair inside smells of salt and old oil.']
     : ['The tower door. Its tide-lock is a bronze ear with a bell cast into it, and it is not listening.', 'Still not listening.']),
   lamp: ['A quay lantern, moth-rimmed. The wick is trimmed as square as a ruler.'],
-  // Bell-Foundry
   bell: (s) => (f(s, 'dawn') ? ['The bell is still humming in the tower. I can feel it in the stones.', 'Go on up and listen to it. Somebody should.']
     : f(s, 'bellRung') ? ['The bell still hums. I can feel it in my teeth.']
     : f(s, 'clapperIn') ? ['The clapper hangs in it now, but a cracked bell only clanks. It needs its true note.']
@@ -52,7 +50,6 @@ export const LOOKS = {
   chalk: ["Tamsin's chalk. 'VALVE WEEPING GREEN? oil + patience.'", "'A cracked bell still sings if you find its TRUE NOTE. The fork knows.'", 'A drawing of a bell, a wave, and a small moon with a face on it. Tamsin draws the moon angry.'],
   forge: ["The forge is banked but breathing. Anselm never lets it die; he says a dead forge takes a week to argue back.", 'The coals glow the same deep orange as the Salt Clock\'s dial. Everything in Veyra runs on the same fire.'],
   fdoor: ['The way out to the quay. The night is the color of the inside of a shell.'],
-  // Sunken Cistern
   mural: ['A carved wall, older than the harbor. Three figures: a gull over a rising sun, an anchor under a high sun, a moon over a setting one.', 'Under each, in letters worn nearly smooth: GULL · DAWN. ANCHOR · NOON. MOON · DUSK.', 'Below it all, a wave with a clock in it. The first Veyrans did not count the tide. They listened to it.'],
   valve: (s) => (f(s, 'drained') ? ['The valve stands open. The pipe ticks as it cools.']
     : f(s, 'valveOpen') ? ['The valve turns. Air is hissing into the cistern like a held breath let go.']
@@ -67,7 +64,6 @@ export const LOOKS = {
     : f(s, 'vaultOpen') ? ['The vault stands open. On a stone pedestal: a prism of amber, holding a little of every lantern in Veyra.']
       : ["The Prism Vault. A bronze door with a crystal lens in its heart: a light-lock. It opens for light, or not at all.", 'The lens is dark. Three mirrors, one lens. The mural knows how.']),
   cstairs: ['Steps up to the quay. The night air comes down them like cold water.'],
-  // Lantern Belfry
   escapement: (s) => (f(s, 'dawn') ? ['Tick. Tock. The wheel turns the way the sea turns.']
     : f(s, 'anchorIn') ? ['The anchor sits in its pivot like it never left. The wheel wants to move. It wants the light.']
       : ["The Salt Clock's escapement: a great bronze wheel, a pinion, a pendulum. Where the anchor should ride there is a clean gap and a smear of old grease.", 'No anchor. The wheel could spin free until the end of the world and never tick once.']),
@@ -80,7 +76,6 @@ export const LOOKS = {
     : ['Veyra Harbor from the top of the Salt Clock. Roofs, masts, one brazier on the quay, and a sea the color of a bruise.', 'The water is over the second step. It has maybe an hour.']),
   bstairs: ['The stair down to the quay. It goes on for a long time.'],
 };
-/** The observation for the next look at `id`: each look reveals the next one. */
 export function lookText(st, id) {
   const obs = LOOKS[id];
   if (!obs) return 'Nothing worth the candle.';
@@ -133,7 +128,6 @@ const REPLIES = {
     ...(s.ledger.talks > 3 ? ['You ask more questions than Anselm did. He only asked the ones he already knew the answer to.'] : [])],
   bye: (s) => (f(s, 'dawn') ? ['Go on, Maren. Go and watch it.'] : f(s, 'bellRung') ? ["Go on up. I'll be here, being warm."] : ['Keep the fire. Keep the count. Go on.']),
 };
-/** Orlov's opening lines; what he has noticed about Maren decides which ones. */
 export function orlovGreeting(st) {
   if (!st.ledger.talks) return FIRST;
   if (f(st, 'dawn')) return ['There it is. The count. I had forgotten how it sounds.', 'Go on up and watch it, Maren. Somebody should.'];
@@ -148,7 +142,6 @@ export function orlovReply(st, topic) {
   return (REPLIES[topic] ?? REPLIES.harbor)(st);
 }
 
-// One hint per step of the chain, in Orlov's voice: `progress()` picks the first unfinished step.
 const HINTS = [
   "The sluice wheel's pinned. The skiff's winch has the only square socket on the quay. Start there.",
   'Take the winch handle to the sluice wheel. Square socket, square pin.',

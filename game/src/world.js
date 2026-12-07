@@ -13,14 +13,12 @@ const SOLUTION = [1, 2, 3];
 const VERB = { inspect: 'Inspect', read: 'Read', turn: 'Turn', go: 'Go' };
 
 // ---- story actions
-/** Inspecting: Orlov's ledger notes it, and the next observation is shown. */
 function look(g, s, hs) {
   remember(s, 'inspected', hs.id);
   const text = lookText(s, hs.id);
   s.seen[hs.id] = (s.seen[hs.id] ?? 0) + 1;
   return [{ say: 'maren', text }];
 }
-/** A hotspot that hands over an item the first time, then is only good to look at. */
 function take(item, flag, line, when = () => true) {
   return (g, s, hs) => (hasFlag(s, flag) || !when(s) ? look(g, s, hs) : [
     { do: () => { setFlag(s, flag); remember(s, 'took', item); addItem(s, item); g.audio.pickup(); } },
@@ -43,7 +41,6 @@ function turn(i) {
             { do: () => { setFlag(s, 'vaultOpen'); remember(s, 'solved', 'vault'); g.audio.prism(); } },
             { say: 'note', text: "Light leaps from the tide-eye, off the gull, off the anchor, off the moon, and strikes the vault's lens. The lock drinks it. The door opens like an eye." },
           ];
-          // when the light first travels on to a second crystal, Maren compares it to what she did in the foundry
           if (k < 2 || s.seen['@lit']) return [];
           s.seen['@lit'] = 1;
           return [{ say: 'maren', text: hasFlag(s, 'bellRung') ? 'The crystal catches the light and throws it on, the way the fork threw its note through the bell.' : 'The crystal catches the light and throws it on.' }];
@@ -52,7 +49,6 @@ function turn(i) {
     ];
   };
 }
-/** Warden Orlov's conversation: a memory-aware greeting, then a menu of topics that keeps returning. */
 function talk(g, s) {
   const greeting = orlovGreeting(s);
   const menu = () => ({
@@ -69,7 +65,6 @@ function talk(g, s) {
 }
 
 // ---- rooms
-// hit: [x, y, w, h]   stand: where Maren walks to   verb: how the cursor names the action
 export const ROOMS = {
   quay: {
     name: 'Tide-Gate Quay', sub: 'the hour before the King Tide',
@@ -91,15 +86,15 @@ export const ROOMS = {
   foundry: {
     name: 'Bell-Foundry Workshop', sub: "Master Anselm's bench, as he left it",
     walk: [[70, 508], [1226, 508], [1250, 604], [70, 604]], yTop: 508, yBot: 604, wind: 0.35, lightX: 1130,
-    spawns: { quay: [130, 546, 1] },
+    spawns: { quay: [190, 546, 1] },
     hotspots: [
       { id: 'bell', name: 'Bronze Tide-Bell', hit: [536, 150, 208, 210], stand: [598, 544] },
-      { id: 'bench', name: "Clockmaker's Workbench", hit: [96, 380, 370, 130], stand: [300, 528], verb: (s) => (hasFlag(s, 'tookOil') ? 'inspect' : 'take'), item: 'oil', act: take('oil', 'tookOil', "I take the lamp-oil flask. Tamsin's label says DO NOT DRINK. I wasn't going to.") },
+      { id: 'bench', name: "Clockmaker's Workbench", hit: [226, 380, 376, 130], stand: [400, 528], verb: (s) => (hasFlag(s, 'tookOil') ? 'inspect' : 'take'), item: 'oil', act: take('oil', 'tookOil', "I take the lamp-oil flask. Tamsin's label says DO NOT DRINK. I wasn't going to.") },
       { id: 'chest', name: 'Sea-Chest', hit: [764, 470, 176, 110], stand: [850, 594] },
-      { id: 'rack', name: 'Resonance Rack', hit: [146, 186, 186, 196], stand: [240, 528], verb: (s) => (hasFlag(s, 'tookFork') ? 'inspect' : 'take'), item: 'fork', act: take('fork', 'tookFork', "I take the tuning fork. It's stamped TIDE-BELL, and it hums when my thumb leaves it.") },
+      { id: 'rack', name: 'Resonance Rack', hit: [288, 186, 186, 196], stand: [380, 528], verb: (s) => (hasFlag(s, 'tookFork') ? 'inspect' : 'take'), item: 'fork', act: take('fork', 'tookFork', "I take the tuning fork. It's stamped TIDE-BELL, and it hums when my thumb leaves it.") },
       { id: 'chalk', name: "Apprentice's Chalk Notes", hit: [788, 192, 172, 168], stand: [872, 528], verb: 'read', focus: [946, 212] },
       { id: 'forge', name: 'Forge', hit: [1008, 150, 272, 340], stand: [1040, 584] },
-      { id: 'fdoor', name: 'Way Out to the Quay', hit: [8, 268, 90, 220], stand: [124, 544], verb: 'go', exit: { to: 'quay' } },
+      { id: 'fdoor', name: 'Way Out to the Quay', hit: [132, 268, 90, 220], stand: [176, 540], verb: 'go', exit: { to: 'quay' } },
     ],
   },
   cistern: {
@@ -109,9 +104,9 @@ export const ROOMS = {
     hotspots: [
       { id: 'mural', name: 'Carved Story Mural', hit: [360, 196, 520, 138], stand: [620, 556], verb: 'read', focus: [620, 204] },
       { id: 'valve', name: 'Corroded Tide Valve', hit: [112, 292, 76, 76], stand: [150, 556] },
-      { id: 'mirror0', name: 'Gull Mirror', hit: [322, 380, 76, 112], stand: [280, 564], verb: 'turn', act: turn(0), focus: [360, 378] },
-      { id: 'mirror1', name: 'Anchor Mirror', hit: [602, 354, 76, 112], stand: [576, 562], verb: 'turn', act: turn(1), focus: [640, 352] },
-      { id: 'mirror2', name: 'Moon Mirror', hit: [882, 380, 76, 112], stand: [856, 562], verb: 'turn', act: turn(2), focus: [920, 378] },
+      { id: 'mirror0', name: 'Gull Mirror', hit: [322, 380, 76, 112], stand: [280, 566], verb: 'turn', act: turn(0), focus: [360, 378], pose: 'crouch' },
+      { id: 'mirror1', name: 'Anchor Mirror', hit: [602, 354, 76, 112], stand: [430, 572], verb: 'turn', act: turn(1), focus: [640, 352], pose: 'crouch' },
+      { id: 'mirror2', name: 'Moon Mirror', hit: [882, 380, 76, 112], stand: [856, 566], verb: 'turn', act: turn(2), focus: [920, 378], pose: 'crouch' },
       { id: 'vault', name: 'Prism Vault', hit: [945, 230, 140, 140], stand: [960, 560], focus: [1015, 232], verb: (s) => (hasFlag(s, 'vaultOpen') && !hasFlag(s, 'tookPrism') ? 'take' : 'inspect'), item: 'prism', act: take('prism', 'tookPrism', 'I lift the Amber Prism. It is warm, and it weighs exactly what a small sun should.', (s) => hasFlag(s, 'vaultOpen')) },
       { id: 'satchel', name: "Drowned Surveyor's Satchel", hit: [1096, 556, 70, 52], stand: [1058, 594], verb: (s) => (hasFlag(s, 'drained') && !hasFlag(s, 'tookKey') ? 'take' : 'inspect'), item: 'key', act: take('key', 'tookKey', 'I take the key. It has been in the dark a long time.', (s) => hasFlag(s, 'drained')) },
       { id: 'cstairs', name: 'Steps to the Quay', hit: [0, 440, 122, 110], stand: [152, 584], verb: 'go', exit: { to: 'quay' } },
@@ -122,8 +117,8 @@ export const ROOMS = {
     walk: [[90, 524], [1190, 524], [1220, 604], [90, 604]], yTop: 524, yBot: 604, wind: 0.9, lightX: 150,
     spawns: { quay: [150, 588, 1] },
     hotspots: [
-      { id: 'cradle', name: 'Prism Cradle', hit: [614, 282, 52, 50], stand: [640, 576] },
-      { id: 'escapement', name: 'Salt Clock Escapement', hit: [520, 250, 240, 270], stand: [516, 570] },
+      { id: 'cradle', name: 'Prism Cradle', hit: [614, 282, 52, 50], stand: [430, 570], pose: 'raise' },
+      { id: 'escapement', name: 'Salt Clock Escapement', hit: [520, 250, 240, 270], stand: [440, 570] },
       { id: 'crank', name: 'Storm-Shutter Crank', hit: [1068, 392, 60, 76], stand: [1040, 570] },
       { id: 'glantern', name: 'The Great Lantern', hit: [92, 240, 116, 130], stand: [236, 570], focus: [150, 244] },
       { id: 'view', name: 'Veyra Harbor', hit: [210, 112, 270, 326], stand: [330, 544] },
@@ -136,9 +131,7 @@ export function hotspotAt(room, x, y) {
   return room.hotspots.find((h) => x >= h.hit[0] && x <= h.hit[0] + h.hit[2] && y >= h.hit[1] && y <= h.hit[1] + h.hit[3]) ?? null;
 }
 const verbOf = (hs, s) => (typeof hs.verb === 'function' ? hs.verb(s) : hs.verb ?? 'inspect');
-/** The cursor's icon for a hotspot: 'walk' | 'inspect' | 'read' | 'take' | 'turn' | 'go' | 'talk'. */
 export function verbKey(st, hs) { return hs ? (hs.talk ? 'talk' : verbOf(hs, st)) : 'walk'; }
-/** The words the cursor shows for what a click here would do. */
 export function verbFor(st, hs) {
   if (!hs) return st.held ? `Use ${ITEMS[st.held].name}` : 'Walk';
   if (hs.talk) return `Speak with ${hs.name}`;
@@ -148,7 +141,6 @@ export function verbFor(st, hs) {
   if (verb === 'take') return `Take ${ITEMS[hs.item].name} from ${hs.name}`;
   return `${VERB[verb]}: ${hs.name}`;
 }
-/** Steps for a primary click on `hs`, optionally with an item in hand. */
 export function interact(g, hs, item) {
   const s = g.state;
   if (hs.talk) return talk(g, s);
@@ -156,11 +148,9 @@ export function interact(g, hs, item) {
   if (item) return useItemOn(g, item, hs);
   return hs.act ? hs.act(g, s, hs) : look(g, s, hs);
 }
-/** Steps for looking at `hs`, whatever its primary action is (right-click, or the Inspect verb). */
 export function inspect(g, hs) {
   return look(g, g.state, hs);
 }
-/** Move Maren into `to`, coming from room `from`; returns the lines to say on arrival. */
 export function enterRoom(g, to, from) {
   const s = g.state, room = ROOMS[to], [x, y, face] = room.spawns[from] ?? room.spawns.start ?? room.spawns[Object.keys(room.spawns)[0]];
   s.room = to;
@@ -204,7 +194,6 @@ function mist(c, t, y0, n, a) {
   }
   c.restore();
 }
-/** Dust motes (or spores) drifting through a light at (cx, cy) with radius rx, ry. */
 function motes(c, t, cx, cy, rx, ry, col, n = 18) {
   c.save();
   c.globalCompositeOperation = 'lighter';
@@ -264,14 +253,13 @@ const BACK = {
     drawFlames(c, 972, 424, t, 1.1, 5);
     if (t % 3.2 < 0.5) glow(c, 1240, 292, 50, '#fff0b0', 0.6, 'screen');
     if (hasFlag(s, 'dawn')) {
-      // the morning after: first light over the harbor, the same quay in a warmer key
       c.fillStyle = 'rgba(255,186,128,0.2)';
       c.fillRect(0, 0, W, H);
       glow(c, 760, 356, 520, '#ffd27a', 0.55, 'screen', 170);
     }
   },
   foundry(c, g, s, t) {
-    drawBell(c, s.bellT > 0 ? Math.sin(t * 5.2) * 0.17 * Math.min(1, s.bellT / 2) : 0, hasFlag(s, 'clapperIn'));
+    drawBell(c, s.bellT > 0 ? Math.sin(t * 5.2) * 0.17 * Math.min(1, s.bellT / 2) : 0, hasFlag(s, 'clapperIn'), t);
     drawChestLid(c, hasFlag(s, 'chestOpen'));
     if (!hasFlag(s, 'tookOil')) drawFlask(c);
     if (!hasFlag(s, 'tookFork')) drawRackFork(c);
@@ -390,7 +378,6 @@ const FRONT = {
     }
   },
 };
-/** Draw the current room: `front` false for the backdrop and what stands behind the figures, true for what is in front. */
 export function drawRoom(c, g, t, front) {
   const s = g.state;
   if (front) {

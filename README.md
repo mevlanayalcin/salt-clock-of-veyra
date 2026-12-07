@@ -66,6 +66,9 @@ node tools/test-build.mjs    # main.ts output is valid and byte-identical across
 `tools/view.py` prints a text view (luminance and hue map) of any screenshot, which is how the
 screenshots were reviewed.
 
+The four screenshots: `01` the quay with Orlov's line on the plate, `02` the fork on the Tide-Bell,
+`03` the cistern mirrors, `04` the Amber Prism seated in the belfry.
+
 ## Output
 
 ```

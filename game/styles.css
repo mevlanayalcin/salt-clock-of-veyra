@@ -1,0 +1,11 @@
+/* The whole game is one 16:9 canvas, letterboxed to the window. */
+html, body { margin: 0; height: 100%; background: #050a16; overflow: hidden; }
+body { display: grid; place-items: center; }
+#stage {
+  display: block;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  background: #0a1530;
+  cursor: none;
+  outline: none;
+}

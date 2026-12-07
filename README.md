@@ -1,7 +1,10 @@
 # The Salt Clock of Veyra
 
-A painterly 2D point-and-click adventure in four rooms, for the make.fun
-`best-point-and-click-game-20261206-2000` bounty. Plain static files: no build step, no
+[![make.fun · best-point-and-click-game-20261206-2000](https://make.fun/badge/best-point-and-click-game-20261206-2000.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
+[![rank](https://make.fun/badge/best-point-and-click-game-20261206-2000/mevlanayalcin/salt-clock-of-veyra/rank.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
+[![reward](https://make.fun/badge/best-point-and-click-game-20261206-2000/mevlanayalcin/salt-clock-of-veyra/reward.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
+
+A painterly 2D point-and-click adventure in four rooms, for the [make.fun `best-point-and-click-game-20261206-2000`](https://make.fun/bounty/best-point-and-click-game-20261206-2000) bounty. Plain static files: no build step, no
 dependencies, no network. Everything on screen is painted with Canvas 2D at start-up and every
 sound is synthesised with WebAudio.
 

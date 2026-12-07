@@ -178,14 +178,14 @@ function drawPlate(c, g, t) {
   if (!p || g.mode === 'title') return 10;
   const note = p.who === 'note';
   c.font = `600 25px ${FONT}`;
-  const lines = balance(c, p.text, TEXT_W), h = Math.max(84, 30 + lines.length * 27), y = 10;
+  const lines = balance(c, p.text, TEXT_W), h = Math.max(80, 28 + lines.length * 26), y = 6;
   c.save();
   c.globalAlpha = p.linger > 0 && !g.busy ? Math.min(1, p.linger) : 1;
   panel(c, PLATE_X, y, PLATE_W, h);
-  portrait(c, p.who, PLATE_X + 10, y + 8, 68);
+  portrait(c, p.who, PLATE_X + 10, y + 6, 68);
   if (!note) {
     c.letterSpacing = '3px';
-    label(c, SPEAKER[p.who], TEXT_X, y + 21, 13, '#e8b45a', 'left', false, 600);
+    label(c, SPEAKER[p.who], TEXT_X, y + 20, 13, '#e8b45a', 'left', false, 600);
     c.letterSpacing = '0px';
   }
   c.font = `${note ? 'italic ' : ''}600 25px ${FONT}`;
@@ -196,7 +196,7 @@ function drawPlate(c, g, t) {
   lines.forEach((line, i) => {
     const part = line.slice(0, Math.max(0, left));
     left -= line.length;
-    c.fillText(part, TEXT_X, y + 48 + i * 27);
+    c.fillText(part, TEXT_X, y + 44 + i * 26);
   });
   if (g.busy && p.shown >= p.text.length && Math.sin(t * 6) > -0.3) {
     c.fillStyle = '#ffc46a';
@@ -277,13 +277,12 @@ function drawStrip(c, g, t) {
 }
 function aura(c, cx, cy, rx, ry) {
   c.save();
-  c.globalCompositeOperation = 'lighter';
   c.translate(cx, cy);
   c.scale(1, ry / rx);
   const g = c.createRadialGradient(0, 0, rx * 0.4, 0, 0, rx * 1.06);
-  g.addColorStop(0, 'rgba(255,184,96,0)');
-  g.addColorStop(0.78, 'rgba(255,184,96,0.2)');
-  g.addColorStop(1, 'rgba(255,184,96,0)');
+  g.addColorStop(0, 'rgba(255,196,110,0)');
+  g.addColorStop(0.78, 'rgba(255,196,110,0.13)');
+  g.addColorStop(1, 'rgba(255,196,110,0)');
   c.fillStyle = g;
   c.beginPath(); c.arc(0, 0, rx * 1.06, 0, TAU); c.fill();
   c.restore();

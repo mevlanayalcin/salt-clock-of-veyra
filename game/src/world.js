@@ -99,7 +99,7 @@ export const ROOMS = {
   },
   cistern: {
     name: 'Sunken Cistern & Prism Vault', sub: 'under the quay, where the tide keeps its own counsel',
-    walk: [[40, 540], [1240, 540], [1262, 604], [40, 604]], yTop: 540, yBot: 604, wind: 0.6, lightX: 58,
+    walk: [[40, 540], [1240, 540], [1262, 604], [40, 604]], yTop: 540, yBot: 604, wind: 0.6, lightX: 58, rim: 'rgba(180,225,245,0.28)',
     spawns: { quay: [156, 584, 1] },
     hotspots: [
       { id: 'mural', name: 'Carved Story Mural', hit: [360, 196, 520, 138], stand: [620, 556], verb: 'read', focus: [620, 204] },

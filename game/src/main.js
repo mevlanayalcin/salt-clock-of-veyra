@@ -170,6 +170,7 @@ function update(dt) {
     if (Math.abs(m.x - o.x) > 30) o.face = m.x < o.x ? -1 : 1;
   }
   if (m.step) { m.step = false; game.audio.step(); }
+  if (m.inHand && !s.inv.includes(m.inHand)) m.inHand = null; // used up: an open hand, not a second copy
   if (game.spin > 0) { game.spin -= dt; s.wheelAng += dt * 2.4; }
   if (hasFlag(s, 'shuttersOpen') && s.shutter < 1) { s.shutter = Math.min(1, s.shutter + dt * 0.7); s.crankAng += dt * 5; }
   if (hasFlag(s, 'vaultOpen') && s.vault < 1) s.vault = Math.min(1, s.vault + dt * 0.8);
@@ -195,7 +196,7 @@ function render() {
   const s = game.state, t = game.t;
   drawRoom(c, game, t, false);
   const who = s.room === 'quay' ? [game.maren, game.orlov] : [game.maren];
-  who.sort((a, b) => a.y - b.y).forEach((a) => drawActor(c, a, t, ROOMS[s.room].lightX));
+  who.sort((a, b) => a.y - b.y).forEach((a) => drawActor(c, a, t, ROOMS[s.room].lightX, ROOMS[s.room].rim));
   drawRoom(c, game, t, true);
   drawUI(c, game, t);
 }

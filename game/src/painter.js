@@ -195,14 +195,12 @@ function perspWall(c, side, x0, vx, vy, col, seed) {
   }
   ink(c, [[xe, Y(1, 0)], [x0, 0], [x0, 486], [xe, Y(1, 486)]], 0.6, 2.5);
 }
-function cumulus(c, cx, cy, w, h, seed, dark, lit) {
-  const r = makeRng(seed), n = 5 + Math.floor(r() * 3);
-  for (let i = 0; i < n; i++) {
-    const u = i / (n - 1) - 0.5, x = cx + u * w * 0.8 + (r() - 0.5) * 20, rad = h * (0.7 + r() * 0.5) * (1 - Math.abs(u) * 1.1), y = cy - rad * 0.35;
-    wash(c, blob(x, y, rad * 1.25, rad, 12, 0.22, seed + i), dark, { a: 0.85, dabs: 10, dw: 30, dh: 8, edge: 0, smooth: true });
-    wash(c, blob(x - rad * 0.2, y - rad * 0.32, rad * 0.9, rad * 0.5, 10, 0.25, seed + 9 + i), lit, { a: 0.5, dw: 22, dh: 6, edge: 0, smooth: true });
+function strata(c, cx, cy, w, h, dark, lit) {
+  for (let i = 0; i < 3; i++) {
+    const y = cy + (i - 1) * h * 0.55, ww = w * (1 - i * 0.14), x = cx + (i - 1) * w * 0.1;
+    glow(c, x, y, ww * 0.5, dark, 0.25, 'multiply', h * 0.45);
+    glow(c, x - ww * 0.05, y - h * 0.2, ww * 0.44, lit, 0.15, 1, h * 0.14);
   }
-  wash(c, blob(cx, cy + h * 0.35, w * 0.62, h * 0.42, 14, 0.2, seed + 40), dark, { a: 0.7, dabs: 14, dw: 50, dh: 9, edge: 0, smooth: true });
 }
 function shimmer(c, x0, x1, y0, y1, col, seed, n, a) {
   const r = makeRng(seed);
@@ -304,7 +302,7 @@ function paintQuay(c, st) {
   glow(c, 760, 204, 210, '#bfeae2', 0.42);
   for (let i = 0; i < 90; i++) { const s = r() < 0.12 ? 2.2 : 1.3; Z(c, r() * W, r() * 300, s, s, tone('#d6eef2', 0, 0.25 + r() * 0.6)); }
   wash(c, blob(760, 204, 31, 31, 18, 0.02, 5), '#f3f4e3', { vary: 0.06, edge: 0.25 });
-  [[170, 178, 430, 40, 20], [540, 140, 470, 44, 30], [950, 160, 520, 50, 40], [1140, 262, 400, 36, 50], [650, 276, 430, 30, 60], [250, 280, 330, 26, 70], [80, 104, 340, 34, 80]].forEach(([x, y, w, h, s]) => cumulus(c, x, y, w, h, s, '#0b1840', '#8fc4d0'));
+  [[300, 178, 640, 56], [900, 152, 720, 62], [560, 270, 780, 44], [1160, 264, 420, 40]].forEach(([x, y, w, h]) => strata(c, x, y, w, h, '#0b1840', '#a8d0dc'));
   wash(c, blob(822, 240, 190, 12, 14, 0.3, 77), '#10244c', { a: 0.55, dabs: 10, edge: 0, smooth: true });
 
   const L = layer(), l = L.getContext('2d');
@@ -349,9 +347,9 @@ function paintQuay(c, st) {
   for (let i = 0; i <= 12; i++) { const a = Math.PI + (i / 12) * Math.PI; S(l, 410 + Math.cos(a) * 107, 434 + Math.sin(a) * 107, 410 + Math.cos(a) * 121, 434 + Math.sin(a) * 121, tone('#6e6a5e', 0, 0.7)); }
   masonry(l, box(382, 114, 126, 62), { bw: 20, bh: 13, col: '#c8c2af' });
   for (const x of [403, 445, 487]) { archPath(l, x, 174, 26, 46); l.fillStyle = '#151a26'; l.fill(); }
-  wash(l, Array.from({ length: 13 }, (_, i) => [445 + Math.cos(Math.PI + (i / 12) * Math.PI) * 76, 116 + Math.sin(Math.PI + (i / 12) * Math.PI) * 40]), '#8f6d3a', { dabs: 14, vary: 0.2, dw: 20, dh: 6 });
-  Z(l, 443, 60, 4, 18, '#6b4f28');
-  l.beginPath(); l.arc(445, 60, 5, 0, TAU); l.fill();
+  wash(l, Array.from({ length: 13 }, (_, i) => [445 + Math.cos(Math.PI + (i / 12) * Math.PI) * 76, 116 + Math.sin(Math.PI + (i / 12) * Math.PI) * 18]), '#8f6d3a', { dabs: 14, vary: 0.2, dw: 20, dh: 6 });
+  Z(l, 443, 82, 4, 16, '#6b4f28');
+  l.beginPath(); l.arc(445, 82, 5, 0, TAU); l.fill();
   for (let x = 376; x <= 514; x += 9) S(l, x, 162, x, 176, '#3b352c', 2);
   S(l, 372, 162, 518, 162, '#3b352c', 2);
   wash(l, [[538, 180], [546, 180], [560, 312], [550, 312]], '#f2f7f8', { a: 0.5, edge: 0 });
@@ -491,14 +489,16 @@ function paintQuay(c, st) {
   for (let i = 0; i < 30; i++) { const x = 716 + r() * 560; Z(c, x, hillY(x) + 6 + r() * 16, 1.8, 1.8, tone('#ffd27a', 0, 0.45 + r() * 0.5)); }
   finish(c, 5);
   glow(c, 104, 606, 230, '#2fe0c8', 0.5, 1, 130);
-  frame(c, [[0, 380], [20, 374], [27, 720], [0, 720]], 61);
+  frame(c, [[0, 404], [8, 392], [22, 390], [28, 400], [30, 720], [0, 720]], 61);
+  F(c, [[8, 392], [22, 390], [28, 400], [6, 402]], '#2c2620');
+  for (const y of [428, 440, 452]) { c.strokeStyle = '#3a3228'; c.lineWidth = 5; c.beginPath(); c.ellipse(14, y, 19, 6, 0, 0, TAU); c.stroke(); }
   frame(c, [[1256, 452], [1280, 446], [1280, 720], [1250, 720]], 62);
   c.strokeStyle = '#2a2620';
   c.lineWidth = 5;
   for (const y of [470, 482, 494]) { c.beginPath(); c.ellipse(1266, y, 18, 6, 0, 0, TAU); c.stroke(); }
   c.strokeStyle = 'rgba(255,196,120,0.25)';
   c.lineWidth = 1.5;
-  S(c, 20, 376, 27, 720, 'rgba(255,196,120,0.25)', 1.5);
+  S(c, 28, 402, 30, 720, 'rgba(255,196,120,0.25)', 1.5);
 }
 
 function clockFace(c, cx, cy, r) {
@@ -625,6 +625,7 @@ function paintFoundry(c, st) {
   glow(c, 640, 330, 420, '#ff9a40', 0.12);
   reflect(c, 1130, 500, 700, 320, '#ff8a30', 0.5);
   glow(c, 470, 420, 170, '#ffb85a', 0.55);
+  glow(c, 350, 424, 210, '#ffb85a', 0.11);
   glow(c, 420, 530, 200, '#ffb85a', 0.1, 1, 50);
   glow(c, 380, 290, 190, '#ffb060', 0.24);
   glow(c, 176, 400, 180, '#3f8fb0', 0.45, 1, 200);
@@ -784,7 +785,7 @@ function paintBelfry(c, st) {
   Z(c, 180, 90, 920, 420, grad(c, 0, 100, 0, 400, dawn ? [[0, '#2c3f78'], [0.45, '#b8788e'], [0.8, '#ffb47a'], [1, '#ffe6a8']] : [[0, '#0c1432'], [0.5, '#1e3462'], [1, '#44698f']]));
   if (dawn) { glow(c, 640, 392, 460, '#ffd27a', 0.75, 1, 240); wash(c, blob(640, 390, 44, 44, 20, 0.02, 3), '#fff3c4', { edge: 0.2 }); }
   else glow(c, 780, 200, 280, '#6f8fd0', 0.32);
-  [[300, 196, 440, 52, 120], [620, 162, 520, 56, 130], [960, 206, 460, 50, 140], [480, 256, 380, 34, 150], [860, 276, 420, 36, 160], [240, 296, 280, 30, 170], [1080, 304, 280, 28, 180]].forEach(([x, y, w, h, s]) => cumulus(c, x, y, w, h, s, dawn ? '#7a5a86' : '#0d1638', dawn ? '#ff9f8a' : '#7fa8e8'));
+  [[340, 192, 580, 58], [860, 172, 660, 62], [620, 258, 720, 46], [990, 292, 420, 40]].forEach(([x, y, w, h]) => strata(c, x, y, w, h, dawn ? '#7a5a86' : '#0d1638', dawn ? '#ff9f8a' : '#8fb4f0'));
   if (!dawn) {
     const bolt = (pts, w, a) => {
       c.strokeStyle = `rgba(214,230,255,${a})`;
@@ -943,6 +944,11 @@ export function drawBell(c, swing, clapper, t) {
   }
   wash(c, box(-60, 44, 120, 20), '#4a3424', { dw: 20, dh: 4 });
   for (const s of [-1, 1]) R(c, s * 52 - 6, 38, 12, 32, '#6b4a2a', { dw: 4, dh: 10, ang: 1.5 });
+  if (clapper) {
+    S(c, 0, 120, 0, 246, '#5d4424', 5);
+    dot(c, 0, 250, 11, '#8f6d3a');
+    dot(c, -3, 247, 3, 'rgba(255,236,180,0.6)');
+  }
   const prof = [[-30, 64], [-44, 96], [-52, 150], [-66, 196], [-92, 222], [-96, 236], [96, 236], [92, 222], [66, 196], [52, 150], [44, 96], [30, 64]];
   wash(c, prof, '#b58a44', { dabs: 30, dw: 12, dh: 30, vary: 0.14, ang: 1.3, edge: 0.5, grad: grad(c, -96, 0, 96, 0, [[0, '#5a3c18'], [0.3, '#a67a38'], [0.62, '#d9a850'], [0.8, '#f6d58a'], [1, '#8a5a22']]) });
   for (let i = 0; i < 10; i++) { Z(c, -70 + i * 14, 178 + (i % 4) * 12, 6, 26 + (i % 3) * 10, tone('#4f9f8a', 0, 0.2 + (i % 3) * 0.09)); }
@@ -953,10 +959,6 @@ export function drawBell(c, swing, clapper, t) {
   const crack = [[42, 236], [35, 208], [45, 192], [38, 172], [44, 158]];
   c.lineJoin = 'round';
   for (const [w, col] of [[9, `rgba(255,170,70,${0.3 + 0.12 * Math.sin(t * 4)})`], [3, '#fff0b8']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); crack.forEach(([a, b], i) => (i ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); }
-  if (clapper) {
-    S(c, 0, 120, 0, 242, '#5d4424', 5);
-    dot(c, 0, 246, 11, '#8f6d3a');
-  }
   c.restore();
 }
 export function drawChestLid(c, open) {
@@ -1031,13 +1033,13 @@ export function drawGreatWheel(c, ang, anchor, prism, t, running, lit = false) {
   const [x, y, r] = BELFRY.wheel, [cx, cy] = BELFRY.cradle;
   gear(c, x - 132, y - 62, 44, 20, -ang * 2.1, '#b58a44');
   gear(c, x + 132, y - 62, 50, 22, -ang * 1.9 + 0.2, '#c9994a');
-  gear(c, x, y, r, 44, ang, '#c9994a');
-  const sw = running ? Math.sin(t * 2.6) * 0.24 : 0.1;
+  const sw = running ? Math.sin(t * 2.6) * 0.24 : 0.1, bx = cx + Math.sin(sw) * 250, by = BELFRY.anchor[1] + Math.cos(sw) * 250;
   c.lineCap = 'round';
-  S(c, cx, BELFRY.anchor[1], cx + Math.sin(sw) * 150, BELFRY.anchor[1] + Math.cos(sw) * 150, '#8f6d3a', 5);
-  dot(c, cx + Math.sin(sw) * 150, BELFRY.anchor[1] + Math.cos(sw) * 150, 17, grad(c, cx - 16, 0, cx + 16, 0, [[0, '#8c591a'], [0.5, '#fbe39e'], [1, '#a86c1e']]));
-  c.strokeStyle = '#1a130b';
-  c.lineWidth = 2;
+  S(c, cx, BELFRY.anchor[1], bx, by, '#8f6d3a', 5);
+  gear(c, x, y, r, 44, ang, '#c9994a');
+  dot(c, bx, by, 17, grad(c, bx - 16, 0, bx + 16, 0, [[0, '#8c591a'], [0.5, '#fbe39e'], [1, '#a86c1e']]));
+  c.strokeStyle = 'rgba(26,19,11,0.55)';
+  c.lineWidth = 1.2;
   c.stroke();
   if (anchor) {
     c.save();

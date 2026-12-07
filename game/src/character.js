@@ -118,7 +118,7 @@ function arm(c, sx, sy, th, len, sleeve, skin, held, t) {
   return [hx, hy];
 }
 
-function drawMaren(c, a, lightX, held) {
+function drawMaren(c, a, lightX, held, rimCol = 'rgba(255,228,175,0.28)') {
   const s = a.scale, mv = a.moving, ph = a.phase, cr = a.crouch;
   const bob = (mv ? -Math.abs(Math.sin(ph)) * 5 : Math.sin(a.t * 2.2) * 1.2) / s, str = mv ? Math.sin(ph) : 0, rim = Math.sign(lightX - a.x) * a.face, hem = -str * 6;
   const coat = lin(c, -44, 0, 33, 0, rim > 0 ? [[0, '#6e4210'], [0.5, '#c8862a'], [1, '#f6c56a']] : [[0, '#f6c56a'], [0.45, '#c8862a'], [1, '#6e4210']]);
@@ -180,12 +180,11 @@ function drawMaren(c, a, lightX, held) {
   const reach = a.poseT > 0 || a.pose === 'raise';
   arm(c, 9, -138, reach ? (a.pose === 'raise' ? 2.4 : a.aim) : 0.2 - str * 0.35, reach ? 31 : 26, lin(c, -6, 0, 16, 0, [[0, '#8a5418'], [1, '#dba040']]), '#eec09a', held, a.t);
   if (rim) {
-    c.globalCompositeOperation = 'lighter';
     c.lineCap = 'round';
-    c.strokeStyle = 'rgba(255,200,120,0.62)';
-    c.lineWidth = 3;
+    c.strokeStyle = rimCol;
+    c.lineWidth = 1.2;
     c.beginPath();
-    if (rim > 0) { c.moveTo(23, -142); c.lineTo(27, -112); c.lineTo(33 + hem * 0.5, hf); } else { c.moveTo(-24, -140); c.quadraticCurveTo(-30, -90, -44 + hem, hb); }
+    if (rim > 0) { c.moveTo(21, -140); c.lineTo(25, -112); c.lineTo(29 + hem * 0.5, hf + 8); } else { c.moveTo(-22, -138); c.quadraticCurveTo(-28, -92, -38 + hem, hb - 12); }
     c.stroke();
   }
   c.restore();
@@ -252,6 +251,6 @@ function drawOrlov(c, a, lightX) {
   c.restore();
 }
 
-export function drawActor(c, a, t, lightX) {
-  if (a.kind === 'orlov') drawOrlov(c, a, lightX); else drawMaren(c, a, lightX, a.inHand);
+export function drawActor(c, a, t, lightX, rimCol) {
+  if (a.kind === 'orlov') drawOrlov(c, a, lightX); else drawMaren(c, a, lightX, a.inHand, rimCol);
 }

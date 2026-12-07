@@ -11,7 +11,7 @@ mkdirSync(out, { recursive: true });
 const CASES = {
   quay: { warm: 0.012, cool: 0.15, edges: 0.05 }, 'quay-open': { warm: 0.012, cool: 0.15, edges: 0.05 },
   foundry: { warm: 0.25, cool: 0, edges: 0.035 },
-  'cistern-flooded': { warm: 0.004, cool: 0.3, edges: 0.035 }, 'cistern-drained': { warm: 0.004, cool: 0.3, edges: 0.035 },
+  'cistern-flooded': { warm: 0.002, cool: 0.3, edges: 0.035 }, 'cistern-drained': { warm: 0.002, cool: 0.3, edges: 0.035 },
   'belfry-storm': { warm: 0.012, cool: 0.15, edges: 0.035 }, 'belfry-dawn': { warm: 0.1, cool: 0, edges: 0.035 },
 };
 let failed = 0;

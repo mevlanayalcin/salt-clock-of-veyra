@@ -863,9 +863,6 @@ function paintCistern(c, st) {
   glow(c, 640, 520, 640, drained ? '#2fe6d0' : '#1fb8b0', drained ? 0.5 : 0.4, 'screen', 170);
   glow(c, 640, 300, 520, '#22b8c0', 0.2, 'screen');
   glow(c, 60, 470, 170, '#5fa8d8', 0.35, 'screen', 150);
-  lantern(c, 58, 498, 0.9);
-  glow(c, 58, 498, 70, '#ffd98a', 0.9, 'screen');
-  glow(c, 58, 498, 180, '#ffb85a', 0.6, 'screen');
   reflect(c, 58, 560, 700, 90, '#ffb85a', 0.25);
   if (drained) { glow(c, px, py, rx, '#8ffff0', 0.55, 'screen', ry); reflect(c, 640, 540, 700, 420, '#2fe6d0', 0.3); glow(c, 575, 262, 210, '#7fe8dc', 0.2, 'screen'); }
   else glow(c, 640, 470, 640, '#3fd8cc', 0.35, 'screen', 90);
@@ -881,7 +878,11 @@ function paintCistern(c, st) {
   c.restore();
   mottle(c, 7, '#ffffff', 0.05);
   grain(c, 0.5);
-  vignette(c, 0.55);
+  vignette(c, 0.5);
+  // the storm lantern left on the stair: the one warm thing in all that turquoise
+  lantern(c, 58, 498, 0.9);
+  glow(c, 58, 498, 70, '#ffd98a', 0.9, 'screen');
+  glow(c, 58, 498, 230, '#ffb85a', 0.7, 'screen');
 }
 
 /** One of the three carved glyphs: 'gull' | 'anchor' | 'moon'. */
@@ -962,19 +963,19 @@ function paintBelfry(c, st) {
   // the panorama over Veyra Harbor (final colours)
   const g = c.createLinearGradient(0, 100, 0, 400);
   if (dawn) { g.addColorStop(0, '#2c3f78'); g.addColorStop(0.45, '#b8788e'); g.addColorStop(0.8, '#ffb47a'); g.addColorStop(1, '#ffe6a8'); }
-  else { g.addColorStop(0, '#090f26'); g.addColorStop(0.5, '#16264a'); g.addColorStop(1, '#2b4a68'); }
+  else { g.addColorStop(0, '#0c1432'); g.addColorStop(0.5, '#1e3462'); g.addColorStop(1, '#44698f'); }
   c.fillStyle = g;
   c.fillRect(180, 90, 920, 420);
   if (dawn) { glow(c, 640, 392, 460, '#ffd27a', 0.75, 'screen', 240); wash(c, blob(640, 390, 44, 44, 20, 0.02, 3), '#fff3c4', { dabs: 8, seed: 3, edge: 0.2 }); }
   else glow(c, 780, 200, 280, '#6f8fd0', 0.32, 'screen');
-  const cc = dawn ? ['#7a5a86', '#ff9f8a'] : ['#0a1030', '#40608c'];
+  const cc = dawn ? ['#7a5a86', '#ff9f8a'] : ['#0d1638', '#6a90c0'];
   [[300, 190, 240, 40], [620, 158, 300, 44], [960, 200, 260, 40], [480, 250, 220, 26], [860, 270, 240, 28], [240, 290, 160, 22], [1080, 300, 160, 20]].forEach(([x, y, rx, ry], i) => {
     wash(c, blob(x, y, rx, ry, 16, 0.32, 120 + i), cc[0], { a: dawn ? 0.5 : 0.72, dabs: 26, dw: 80, dh: 11, seed: 130 + i, edge: 0.15, smooth: true });
-    wash(c, blob(x + 12, y + ry * 0.5, rx * 0.8, ry * 0.36, 14, 0.3, 150 + i), cc[1], { a: 0.3, dabs: 12, dw: 60, dh: 7, seed: 160 + i, edge: 0, smooth: true });
+    wash(c, blob(x + 12, y + ry * 0.5, rx * 0.8, ry * 0.36, 14, 0.3, 150 + i), cc[1], { a: 0.42, dabs: 12, dw: 60, dh: 7, seed: 160 + i, edge: 0, smooth: true });
   });
   if (!dawn) {
-    c.strokeStyle = 'rgba(205,225,255,0.55)';
-    c.lineWidth = 2;
+    c.strokeStyle = 'rgba(225,238,255,0.85)';
+    c.lineWidth = 2.5;
     c.beginPath(); c.moveTo(330, 150); c.lineTo(318, 200); c.lineTo(336, 214); c.lineTo(322, 272); c.moveTo(336, 214); c.lineTo(352, 250); c.stroke();
   }
   const sg = c.createLinearGradient(0, 392, 0, 500);

@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>painter preview (dev only)</title>
+<link rel="icon" href="data:,">
+<style>body{margin:0;background:#111;color:#ccc;font:14px sans-serif}canvas{display:block}</style>
+<div id="out"></div>
+<script type="module">
+import { paintRoom } from '../game/src/painter.js';
+const cases = {
+  quay: ['quay', {}],
+  'quay-open': ['quay', { flags: { lockOpen: 1 } }],
+  foundry: ['foundry', {}],
+  'cistern-flooded': ['cistern', {}],
+  'cistern-drained': ['cistern', { flags: { drained: 1 } }],
+  'belfry-storm': ['belfry', {}],
+  'belfry-dawn': ['belfry', { flags: { dawn: 1 } }],
+};
+const only = new URLSearchParams(location.search).get('only');
+window.rooms = {};
+for (const [key, [id, st]] of Object.entries(cases)) {
+  if (only && only !== key) continue;
+  const cv = paintRoom(id, st);
+  cv.id = key;
+  document.getElementById('out').append(cv);
+  window.rooms[key] = cv;
+}
+window.ready = true;
+</script>

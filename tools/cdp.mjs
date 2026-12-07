@@ -24,12 +24,14 @@ export function serve(dir, port = 0) {
     if (p.endsWith('/')) p += 'index.html';
     const file = normalize(join(base, p));
     if (!file.startsWith(base)) return void res.writeHead(403).end();
+    let body;
     try {
-      res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
-      res.end(readFileSync(file));
+      body = readFileSync(file);
     } catch {
-      res.writeHead(404).end('not found');
+      return void res.writeHead(404).end('not found');
     }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
+    res.end(body);
   });
   return new Promise((ok) => server.listen(port, '127.0.0.1', () => ok({ server, url: `http://127.0.0.1:${server.address().port}/` })));
 }

@@ -15,7 +15,7 @@ export function createState() {
     vault: 0,
     bellT: 0,
     clockMin: 250,
-    ledger: { inspected: [], took: [], solved: [], asked: {}, talks: 0 },
+    ledger: { inspected: [], took: [], solved: [], talks: 0 },
   };
 }
 export function setFlag(st, key, value = true) { st.flags[key] = value; }

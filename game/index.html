@@ -10,6 +10,10 @@
 <body>
 <canvas id="stage" width="1280" height="720" aria-label="The Salt Clock of Veyra, a point-and-click adventure"></canvas>
 <noscript>The Salt Clock of Veyra needs JavaScript to run.</noscript>
+<script>
+// Browsers refuse to load ES modules from file://, so say so instead of showing a blank page.
+if (location.protocol === 'file:') document.body.insertAdjacentHTML('beforeend', '<p style="position:fixed;inset:0;margin:auto;height:8em;max-width:36em;padding:0 2em;color:#fff1d6;font:18px Georgia,serif;text-align:center">The Salt Clock of Veyra is built from ES modules, which a browser will not read from a file:// address.<br>Serve this folder over http and open it there:<br><code>node tools/serve.mjs game 8080</code></p>');
+</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

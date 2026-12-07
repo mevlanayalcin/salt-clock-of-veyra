@@ -10,8 +10,8 @@ const PLATE_X = 150, PLATE_W = 980, TEXT_W = 900, STRIP_Y = 612;
 export const HELP = [
   ['Click', 'walk, inspect, take, talk, go'], ['Right-click', 'look at anything'], ['Double-click', 'hurry'],
   ['Click an item', 'hold it, then click a hotspot to use it'], ['1 - 6', 'hold or put back an item'], ['Esc', 'put back / close'],
-  ['Tab', 'step through hotspots (Enter uses)'], ['H', 'show or hide all hotspots'], ['Space / Enter', 'next line'],
-  ['Arrows', 'walk'], ['M', 'sound on / off'], ['?', 'this help'],
+  ['Tab', 'step through hotspots, Enter uses'], ['H', 'show or hide all hotspots'],
+  ['Space / Enter', 'next line; 1-9 or arrows pick a choice'], ['Arrows', 'walk'], ['M', 'sound on / off'], ['?', 'this help'],
 ];
 
 export function slotAt(x, y) {
@@ -22,7 +22,7 @@ export function slotAt(x, y) {
 /** Index of the dialogue choice under (x, y), or -1. */
 export function choiceAt(g, x, y) {
   const n = g.choices?.length ?? 0;
-  for (let i = 0; i < n; i++) if (x >= PLATE_X && x <= PLATE_X + 560 && y >= g.choiceY + i * 36 && y < g.choiceY + i * 36 + 34) return i;
+  for (let i = 0; i < n; i++) if (x >= PLATE_X && x <= PLATE_X + 560 && y >= g.choiceY + 6 + i * 36 && y < g.choiceY + 40 + i * 36) return i;
   return -1;
 }
 export function wrapText(c, text, maxW) {
@@ -72,17 +72,17 @@ function drawPlate(c, g, t) {
   const p = g.plate;
   if (!p || g.mode === 'title') return 0;
   const note = p.who === 'note';
-  c.font = `${note ? 'italic ' : ''}26px ${FONT}`;
-  const lines = wrapText(c, p.text, TEXT_W), h = 32 + lines.length * 32, y = 8;
+  c.font = `${note ? 'italic ' : ''}29px ${FONT}`;
+  const lines = wrapText(c, p.text, TEXT_W), h = 34 + lines.length * 35, y = 8;
   c.save();
   c.globalAlpha = p.linger > 0 && !g.busy ? Math.min(1, p.linger) : 1;
   panel(c, PLATE_X, y, PLATE_W, h);
   if (!note) {
     c.letterSpacing = '3px';
-    label(c, SPEAKER[p.who], PLATE_X + 40, y + 24, 15, '#e8b45a', 'left', false, 600);
+    label(c, SPEAKER[p.who], PLATE_X + 40, y + 25, 15, '#e8b45a', 'left', false, 600);
     c.letterSpacing = '0px';
   }
-  c.font = `${note ? 'italic ' : ''}26px ${FONT}`;
+  c.font = `${note ? 'italic ' : ''}29px ${FONT}`;
   c.textAlign = 'left';
   c.fillStyle = note ? '#cfd9ea' : '#fff1d6';
   const shown = p.text.slice(0, Math.floor(p.shown));
@@ -90,7 +90,7 @@ function drawPlate(c, g, t) {
   lines.forEach((line, i) => {
     const part = line.slice(0, Math.max(0, left));
     left -= line.length;
-    c.fillText(part, PLATE_X + 40, y + 54 + i * 32);
+    c.fillText(part, PLATE_X + 40, y + 57 + i * 35);
   });
   if (g.busy && p.shown >= p.text.length && Math.sin(t * 6) > -0.3) {
     c.fillStyle = '#ffc46a';
@@ -148,28 +148,79 @@ function drawStrip(c, g, t) {
     label(c, v, 1006, SLOT_Y + 33 + i * 27, 16, '#c9d2e2');
   });
 }
+/** The hotspot marker shown when all hotspots are revealed: a small four-point brass compass star in a warm halo. */
+function medallion(c, x, y, a, t) {
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  const h = c.createRadialGradient(x, y, 0, x, y, 26);
+  h.addColorStop(0, `rgba(255,196,110,${0.46 * a})`);
+  h.addColorStop(0.5, `rgba(255,170,80,${0.17 * a})`);
+  h.addColorStop(1, 'rgba(255,170,80,0)');
+  c.fillStyle = h;
+  c.beginPath(); c.arc(x, y, 26, 0, TAU); c.fill();
+  c.restore();
+  const r = 11.5 + Math.sin(t * 3) * 0.8;
+  c.save();
+  c.translate(x, y);
+  c.globalAlpha = Math.min(1, a + 0.25);
+  c.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const an = (i / 8) * TAU - Math.PI / 2, rr = i % 2 ? r * 0.3 : i % 4 ? r * 0.52 : r;
+    c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr);
+  }
+  c.closePath();
+  const g = c.createLinearGradient(-r, -r, r, r);
+  g.addColorStop(0, '#fff6d6');
+  g.addColorStop(0.45, '#f0c060');
+  g.addColorStop(1, '#a86c1e');
+  c.fillStyle = g;
+  c.fill();
+  c.strokeStyle = '#1a130b';
+  c.lineWidth = 1.3;
+  c.lineJoin = 'round';
+  c.stroke();
+  c.fillStyle = '#fff6d6';
+  c.beginPath(); c.moveTo(0, -3.8); c.lineTo(2.8, 0); c.lineTo(0, 3.8); c.lineTo(-2.8, 0); c.closePath(); c.fill();
+  c.restore();
+}
+/** A soft lantern-rim aura around the hotspot under the cursor. */
+function aura(c, cx, cy, rx, ry) {
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.translate(cx, cy);
+  c.scale(1, ry / rx);
+  const g = c.createRadialGradient(0, 0, rx * 0.4, 0, 0, rx * 1.06);
+  g.addColorStop(0, 'rgba(255,184,96,0)');
+  g.addColorStop(0.78, 'rgba(255,184,96,0.2)');
+  g.addColorStop(1, 'rgba(255,184,96,0)');
+  c.fillStyle = g;
+  c.beginPath(); c.arc(0, 0, rx * 1.06, 0, TAU); c.fill();
+  c.restore();
+}
+/** Four small brass corner-ticks framing the hotspot under the cursor. */
+function ticks(c, [x, y, w, h], t) {
+  const m = Math.max(8, Math.min(20, w * 0.16, h * 0.16)), p = 5 + Math.sin(t * 4) * 1.5;
+  c.lineCap = c.lineJoin = 'round';
+  for (const [cx, cy, sx, sy] of [[x - p, y - p, 1, 1], [x + w + p, y - p, -1, 1], [x - p, y + h + p, 1, -1], [x + w + p, y + h + p, -1, -1]]) {
+    const path = () => { c.beginPath(); c.moveTo(cx + sx * m, cy); c.lineTo(cx, cy); c.lineTo(cx, cy + sy * m); };
+    c.strokeStyle = 'rgba(26,19,11,0.8)';
+    c.lineWidth = 5;
+    path();
+    c.stroke();
+    c.strokeStyle = '#f6cf7a';
+    c.lineWidth = 2.4;
+    path();
+    c.stroke();
+  }
+}
 function drawMarks(c, g, t) {
   const room = ROOMS[g.state.room];
   room.hotspots.forEach((h, i) => {
-    const [x, y, w, hh] = h.hit, cx = x + w / 2, cy = y + hh / 2, hot = g.hover === h, foc = g.focus === h;
-    if (hot || foc || g.reveal) {
-      const a = hot || foc ? 1 : 0.6 + 0.25 * Math.sin(t * 3 + i);
-      if (hot || foc) glow(c, cx, cy, Math.max(w, hh) * 0.8, '#ffb85a', 0.24, 'screen', hh * 0.8);
-      c.save();
-      c.beginPath(); c.ellipse(cx, cy, w / 2 + 6, hh / 2 + 6, 0, 0, TAU);
-      c.fillStyle = `rgba(255,184,90,${hot || foc ? 0.16 : 0.09})`;
-      c.fill();
-      c.strokeStyle = `rgba(255,196,110,${a})`;
-      c.lineWidth = hot || foc ? 3.5 : 3;
-      c.setLineDash(hot || foc ? [18, 6] : [10, 7]);
-      c.lineDashOffset = -t * 16;
-      c.stroke();
-      c.restore();
-      sparkle(c, x + w - 2, y + 8, hot || foc ? 14 : 10, a);
-      sparkle(c, x + 6, y + hh - 6, hot || foc ? 9 : 6, a * 0.8);
-    } else if (Math.floor(t / 1.1) % room.hotspots.length === i) {
-      sparkle(c, cx, cy, 9, Math.sin(((t % 1.1) / 1.1) * Math.PI));
-    }
+    const [x, y, w, hh] = h.hit, cx = x + w / 2, cy = y + hh / 2, [fx, fy] = h.focus ?? [cx, cy];
+    const on = g.hover === h || g.focus === h;
+    if (on) { aura(c, cx, cy, w / 2 + 14, hh / 2 + 14); ticks(c, h.hit, t); }
+    if (g.reveal && !on) medallion(c, fx, fy, 0.72 + 0.28 * Math.sin(t * 3 + i), t);
+    else if (!on && Math.floor(t / 1.1) % room.hotspots.length === i) sparkle(c, fx, fy, 9, Math.sin(((t % 1.1) / 1.1) * Math.PI));
   });
 }
 function drawCursor(c, g, t) {
@@ -187,10 +238,10 @@ function drawCursor(c, g, t) {
   else draw(() => { c.beginPath(); c.moveTo(0, 0); c.lineTo(12, 11); c.lineTo(6, 11); c.lineTo(6, 19); c.lineTo(-3, 19); c.lineTo(-3, 11); c.lineTo(-9, 11); c.closePath(); });
   c.restore();
   if (g.tip) {
-    c.font = `600 22px ${FONT}`;
-    const w = c.measureText(g.tip).width + 28, tx = Math.max(8, Math.min(x + 24, W - w - 8)), ty = y + 58 > STRIP_Y - 40 ? y - 52 : y + 30;
-    panel(c, tx, ty, w, 38, 8);
-    label(c, g.tip, tx + 14, ty + 27, 22, '#fff1d6', 'left', false, 600);
+    c.font = `600 24px ${FONT}`;
+    const w = c.measureText(g.tip).width + 30, tx = Math.max(8, Math.min(x + 24, W - w - 8)), ty = y + 62 > STRIP_Y - 44 ? y - 56 : y + 30;
+    panel(c, tx, ty, w, 42, 8);
+    label(c, g.tip, tx + 15, ty + 30, 24, '#fff1d6', 'left', false, 600);
   }
 }
 function drawCard(c, g, t) {
@@ -200,9 +251,9 @@ function drawCard(c, g, t) {
   if (a <= 0) return;
   c.save();
   c.globalAlpha = a;
-  panel(c, 24, 506, 430, 86, 8);
-  label(c, k.name, 44, 544, 30, '#fff1d6');
-  label(c, k.sub, 44, 574, 17, '#d9b77a', 'left', true);
+  panel(c, 24, 122, 430, 86, 8);
+  label(c, k.name, 44, 160, 30, '#fff1d6');
+  label(c, k.sub, 44, 190, 17, '#d9b77a', 'left', true);
   c.restore();
 }
 function drawTitle(c, g, t) {
@@ -216,6 +267,7 @@ function drawTitle(c, g, t) {
   label(c, 'a point-and-click adventure in four rooms', 640, 330, 27, '#d9b77a', 'center', true);
   if (Math.sin(t * 2.4) > -0.4) label(c, 'Click, or press Enter, to begin', 640, 440, 26, '#fff1d6', 'center');
   label(c, 'Tab: hotspots   ·   1-6: items   ·   Space: next line   ·   M: sound   ·   ?: help', 640, 596, 18, '#b9c4d8', 'center');
+  if (g.mouse.in) drawCursor(c, g, t);
 }
 function drawHelp(c, g) {
   c.fillStyle = 'rgba(5,9,22,0.72)';

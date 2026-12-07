@@ -7,7 +7,7 @@ const SPEED = 250;
 export function createActor(kind, x, y) {
   return {
     kind, x, y, face: 1, tx: x, ty: y, moving: false, hurry: false, phase: 0, pose: 'idle', poseT: 0, aim: 0,
-    t: 0, scale: 1, step: false, onArrive: null, handX: x, handY: y,
+    t: 0, scale: 1, step: false, onArrive: null,
     scarf: Array.from({ length: 9 }, (_, i) => ({ x: x - i * 9, y: y - 150 + i * 2, px: x - i * 9, py: y - 150 + i * 2 })),
   };
 }
@@ -187,8 +187,6 @@ export function drawMaren(c, a, lightX) {
     c.stroke();
   }
   c.restore();
-  a.handX = a.x + a.face * s * hx;
-  a.handY = a.y + s * (hy + bob);
 }
 
 /** Warden Orlov: tall, broad, navy watch-coat and shoulder cape, wide hat, grey beard, boat-hook staff. */
@@ -239,7 +237,7 @@ export function drawOrlov(c, a, lightX) {
   c.beginPath(); c.ellipse(3, -204, 33, 7, 0, 0, TAU); c.fill();
   c.fillStyle = '#d0a04e';
   c.beginPath(); c.arc(9, -215, 4, 0, TAU); c.fill();
-  const th = talk ? 1.25 + Math.sin(a.t * 5) * 0.25 : a.pose === 'point' ? 1.5 : 0.15;
+  const th = talk ? 1.25 + Math.sin(a.t * 5) * 0.25 : 0.15;
   const sx = 17, sy = -160, ex = sx + 28 * Math.sin(th * 0.7 + 0.1), ey = sy + 28 * Math.cos(th * 0.7 + 0.1);
   const hx = ex + 28 * Math.sin(th * 1.2), hy = ey + 28 * Math.cos(th * 1.2);
   c.strokeStyle = '#31425c';

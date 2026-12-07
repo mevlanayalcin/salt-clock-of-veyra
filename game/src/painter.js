@@ -10,10 +10,10 @@ export const FONT = 'Palatino, "Palatino Linotype", "Book Antiqua", P052, "URW P
 // Anchors shared with world.js: hotspots and walking targets stand on these.
 export const QUAY = { clock: [445, 248, 58], gate: [410, 452], door: [615, 450], wheel: [724, 430], lamp: [778, 300], orlov: [884, 508], brazier: [972, 508], board: [1152, 366], skiff: [1076, 520], arch: [86, 468], steps: [104, 560] };
 export const FOUNDRY = { bell: [640, 290], bench: [270, 470], flask: [352, 430], chest: [850, 530], rack: [240, 290], chalk: [872, 276], forge: [1130, 400], anvil: [985, 524], door: [52, 486] };
-export const CISTERN = { mural: [575, 262], valve: [150, 330], satchel: [1128, 584], mirrors: [[360, 430], [640, 404], [920, 430]], vault: [945, 300], pool: [640, 494, 300, 40], eye: [640, 492], stairs: [60, 560] };
+export const CISTERN = { mural: [620, 262], valve: [150, 330], satchel: [1128, 584], mirrors: [[360, 430], [640, 404], [920, 430]], vault: [1015, 300], pool: [640, 494, 300, 40], eye: [640, 492], stairs: [60, 560] };
 export const BELFRY = { wheel: [640, 392, 96], cradle: [640, 300], anchor: [640, 262], crank: [1096, 430], lantern: [150, 300], view: [640, 300], stairs: [70, 570] };
 
-// ------------------------------------------------------------------ colour and randomness
+// ---- colour and randomness
 export function makeRng(seed) {
   let s = seed >>> 0;
   return () => {
@@ -45,7 +45,7 @@ export function shade(hex, l = 0) {
   return '#' + [r, g, b].map((v) => lift(v, l).toString(16).padStart(2, '0')).join('');
 }
 
-// ------------------------------------------------------------------ shapes
+// ---- shapes
 export const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 /** A lumpy closed outline around an ellipse; `j` is the radial jitter. */
 export function blob(cx, cy, rx, ry, n = 14, j = 0.16, seed = 1) {
@@ -85,7 +85,7 @@ export function archStroke(c, cx, base, w, h) {
   c.beginPath(); c.moveTo(cx - r, base); c.lineTo(cx - r, sy); c.arc(cx, sy, r, Math.PI, TAU); c.lineTo(cx + r, base);
 }
 
-// ------------------------------------------------------------------ brushwork
+// ---- brushwork
 /** Gouache wash: base fill, clipped brush dabs of varying tone, and a broken darker edge. */
 export function wash(c, pts, col, o = {}) {
   const { a = 1, dabs = 30, vary = 0.1, seed = 3, dw = 46, dh = 11, ang = 0.3, edge = 0.3, smooth = false, grad = null } = o;
@@ -194,7 +194,7 @@ export function cobbles(c, x, y, w, h, o = {}) {
   const r = makeRng(seed);
   wash(c, box(x, y, w, h), shade(col, -0.42), { dabs: 30, seed, edge: 0 });
   for (let j = 0; j < rows; j++) {
-    const y0 = y + h * (j / rows) ** curve, ch = y + h * ((j + 1) / rows) ** curve - y0, cw = 18 + 30 * (j / rows);
+    const y0 = y + h * (j / rows) ** curve, ch = y + h * ((j + 1) / rows) ** curve - y0, cw = 12 + 44 * (j / rows);
     for (let xx = x - r() * cw; xx < x + w; xx += cw * (0.86 + r() * 0.28)) {
       const ww = cw * (0.84 + r() * 0.2);
       c.fillStyle = tone(col, (r() - 0.5) * 0.36);
@@ -271,10 +271,9 @@ function lantern(c, x, y, s = 1) {
   c.fillRect(x + 6.4 * s, y - 11 * s, 1.6 * s, 20 * s);
 }
 
-// ------------------------------------------------------------------ 1. Tide-Gate Quay
+// ---- 1. Tide-Gate Quay
 function paintQuay(c, st) {
   const open = !!(st.flags ?? {}).lockOpen, r = makeRng(11);
-  // sky
   const g = c.createLinearGradient(0, 0, 0, 372);
   g.addColorStop(0, '#0a1433'); g.addColorStop(0.45, '#12305c'); g.addColorStop(0.8, '#1d5a70'); g.addColorStop(1, '#3d8f90');
   c.fillStyle = g;
@@ -294,7 +293,6 @@ function paintQuay(c, st) {
   wash(c, blob(822, 238, 190, 12, 14, 0.3, 77), '#10244c', { a: 0.55, dabs: 10, seed: 77, edge: 0, smooth: true });
 
   const L = layer(), l = L.getContext('2d');
-  // sea and the far shore of Veyra
   const sg = l.createLinearGradient(0, 356, 0, 470);
   sg.addColorStop(0, '#3d8d98'); sg.addColorStop(1, '#1d4d69');
   l.fillStyle = sg;
@@ -317,12 +315,18 @@ function paintQuay(c, st) {
     l.fillStyle = tone('#ffd27a', 0, 0.6 + r() * 0.4);
     l.fillRect(x + 3 + r() * (w - 8), y - h + 3, 2, 2.5);
   }
+  for (const [x, h] of [[204, 34], [744, 30], [772, 42], [808, 28], [1178, 32]]) {
+    l.strokeStyle = '#0e2036';
+    l.lineWidth = 1.6;
+    l.beginPath(); l.moveTo(x, 356); l.lineTo(x, 356 - h); l.moveTo(x - 7, 356 - h * 0.7); l.lineTo(x + 7, 356 - h * 0.7); l.stroke();
+    l.fillStyle = '#0e2036';
+    l.fillRect(x - 9, 353, 18, 4);
+  }
   l.fillStyle = '#d9d6c8';
   l.fillRect(1234, 296, 8, 44);
   l.fillStyle = '#6b4a2a';
   l.fillRect(1232, 290, 12, 7);
 
-  // the Salt Clock tower
   masonry(l, [[222, 452], [234, 316], [698, 316], [710, 452]], { bw: 54, bh: 24, col: '#bdb7a5', seed: 21 });
   wash(l, box(226, 310, 480, 12), '#d9d2be', { dabs: 10, seed: 22, edge: 0.4 });
   masonry(l, [[346, 180], [544, 180], [558, 312], [332, 312]], { bw: 40, bh: 20, col: '#c3bdaa', seed: 23 });
@@ -365,7 +369,6 @@ function paintQuay(c, st) {
   for (let x = 376; x <= 514; x += 9) { l.beginPath(); l.moveTo(x, 162); l.lineTo(x, 176); l.stroke(); }
   l.beginPath(); l.moveTo(372, 162); l.lineTo(518, 162); l.stroke();
 
-  // tower door, with its tide-lock
   if (open) {
     archPath(l, 615, 450, 54, 92);
     l.fillStyle = '#0b1422';
@@ -392,8 +395,7 @@ function paintQuay(c, st) {
   l.fillRect(614, 342, 2, 8);
   lantern(l, 615, 356, 0.8);
 
-  // quay floor, curb, slip
-  cobbles(l, 0, 452, W, 268, { col: '#8793ad', rows: 11, seed: 31 });
+  cobbles(l, 0, 452, W, 268, { col: '#8793ad', rows: 13, seed: 31, curve: 1.55 });
   wash(l, box(176, 446, 1104, 9), '#cfc8b4', { dabs: 12, seed: 34 });
   const wg = l.createLinearGradient(0, 486, 0, 720);
   wg.addColorStop(0, '#24607a'); wg.addColorStop(1, '#12344e');
@@ -403,7 +405,6 @@ function paintQuay(c, st) {
   wash(l, box(996, 480, 11, 240), '#c4bda9', { dabs: 8, seed: 36 });
   for (let i = 0; i < 30; i++) { l.fillStyle = tone('#7fd0cc', 0, 0.06 + r() * 0.12); l.fillRect(1012 + r() * 260, 494 + r() * 220, 14 + r() * 50, 1.5); }
 
-  // the Bell-Foundry wall and archway (left)
   masonry(l, [[0, 126], [180, 150], [186, 470], [0, 470]], { bw: 46, bh: 24, col: '#b4ad9b', seed: 41 });
   wash(l, [[0, 108], [188, 136], [188, 154], [0, 128]], '#7c4a38', { dabs: 12, seed: 42, vary: 0.2 });
   archPath(l, 86, 468, 110, 200);
@@ -427,7 +428,6 @@ function paintQuay(c, st) {
   l.fillStyle = '#e8d9a8';
   l.beginPath(); l.moveTo(86, 237); l.quadraticCurveTo(78, 240, 77, 252); l.lineTo(95, 252); l.quadraticCurveTo(94, 240, 86, 237); l.fill();
 
-  // steps down to the Sunken Cistern (bottom left)
   wash(l, [[8, 498], [190, 498], [190, 720], [8, 720]], '#0a1826', { dabs: 10, seed: 44, edge: 0 });
   for (let i = 0; i < 7; i++) {
     l.fillStyle = tone('#8f9ab0', -0.1 - i * 0.11);
@@ -442,7 +442,6 @@ function paintQuay(c, st) {
   for (const x of [204, 236, 268]) { l.beginPath(); l.moveTo(x, 548); l.lineTo(x, 498); l.stroke(); }
   l.beginPath(); l.moveTo(198, 498); l.lineTo(276, 498); l.stroke();
 
-  // sluice pedestal, lantern post, brazier
   masonry(l, box(698, 440, 52, 46), { bw: 26, bh: 16, col: '#aaa496', seed: 47 });
   l.fillStyle = '#5d4424';
   l.beginPath(); l.arc(724, 430, 15, 0, TAU); l.fill();
@@ -459,7 +458,6 @@ function paintQuay(c, st) {
   wash(l, [[932, 420], [1012, 420], [1000, 444], [944, 444]], '#3a3230', { dabs: 8, dw: 12, dh: 5, seed: 48, vary: 0.2 });
   wash(l, blob(972, 418, 34, 9, 12, 0.2, 49), '#ff8a2a', { dabs: 8, dw: 8, dh: 4, seed: 49, vary: 0.3, edge: 0 });
 
-  // harbour noticeboard
   l.fillStyle = '#4a3526';
   l.fillRect(1082, 300, 7, 168);
   l.fillRect(1222, 300, 7, 168);
@@ -475,13 +473,11 @@ function paintQuay(c, st) {
   l.fillStyle = '#161b26';
   l.fillRect(1075, 322, 8, 2);
   lantern(l, 1076, 346, 0.8);
-  // barrel and crate by the board
   wash(l, [[1236, 426], [1276, 426], [1280, 470], [1232, 470]], '#6a4a30', { dabs: 10, dw: 8, dh: 12, seed: 56, vary: 0.2, ang: 1.4 });
   l.fillStyle = '#2a2420';
   l.fillRect(1234, 438, 44, 3);
   l.fillRect(1233, 458, 46, 3);
 
-  // moored skiff with its brass winch
   wash(l, [[1030, 544], [1290, 530], [1300, 606], [1062, 612], [1034, 586]], '#3b2d27', { dabs: 20, dw: 40, dh: 6, seed: 57, vary: 0.2 });
   l.strokeStyle = '#9a7650';
   l.lineWidth = 4;
@@ -503,7 +499,6 @@ function paintQuay(c, st) {
     l.beginPath(); l.roundRect(x - 10, y - 24, 20, 7, 3); l.fill();
   }
 
-  // moonlit edges on the tower before grading
   wash(l, [[538, 180], [546, 180], [560, 312], [550, 312]], '#f2f7f8', { a: 0.5, dabs: 6, seed: 61, edge: 0 });
   wash(l, [[688, 318], [698, 318], [710, 452], [700, 452]], '#f2f7f8', { a: 0.45, dabs: 6, seed: 62, edge: 0 });
   wash(l, [[222, 452], [234, 316], [252, 316], [242, 452]], '#27304e', { a: 0.4, dabs: 6, seed: 63, edge: 0 });
@@ -511,7 +506,6 @@ function paintQuay(c, st) {
   grade(l, '#7e8ece', '#8a9ad8');
   c.drawImage(L, 0, 0);
 
-  // lights
   for (let i = 0; i < 24; i++) {
     const y = 360 + i * 3.8, w = (10 + i * 1.7) * (0.6 + r());
     c.fillStyle = tone('#d8f3ea', 0, 0.34 - i * 0.01);
@@ -535,10 +529,17 @@ function paintQuay(c, st) {
   reflect(c, 760, 462, 520, 70, '#bfeae2', 0.2);
   reflect(c, 1160, 500, 610, 120, '#9fdcd6', 0.22);
   glow(c, 1240, 292, 30, '#fff0b0', 0.7, 'screen');
-  reflect(c, 972, 520, 640, 150, '#ff9a3c', 0.4);
-  reflect(c, 778, 500, 620, 110, '#ffb85a', 0.3);
-  reflect(c, 445, 462, 600, 90, '#ffb040', 0.16);
-  reflect(c, 110, 480, 560, 80, '#ff9a3a', 0.2);
+  // amber light pooled on the wet cobbles under the brazier, the streetlamp, the tower doorway and the archway
+  for (const [x, y, r, col, a] of [[972, 566, 260, '#ff8f3a', 0.6], [778, 536, 190, '#ffb85a', 0.46], [615, 506, 140, '#ffb04a', 0.4], [104, 490, 170, '#ff9a3a', 0.5]]) {
+    glow(c, x, y, r, col, a * 0.75, 'screen', r * 0.3);
+    reflect(c, x, y - 26, y + 96, r * 0.85, col, a);
+  }
+  reflect(c, 445, 462, 600, 90, '#ffb040', 0.18);
+  for (let i = 0; i < 30; i++) {
+    const x = 716 + r() * 560, y = hillY(x) + 6 + r() * 16;
+    c.fillStyle = tone('#ffd27a', 0, 0.45 + r() * 0.5);
+    c.fillRect(x, y, 1.8, 1.8);
+  }
   mottle(c, 5, '#ffffff', 0.05);
   grain(c, 0.5);
   vignette(c, 0.5);
@@ -644,14 +645,13 @@ export function drawClockHands(c, cx, cy, r, hours, minutes) {
   c.beginPath(); c.arc(cx, cy, 2.2, 0, TAU); c.fill();
 }
 
-// ------------------------------------------------------------------ 2. Bell-Foundry Workshop
+// ---- 2. Bell-Foundry Workshop
 function paintFoundry(c, st) {
   const r = makeRng(23), L = layer(), l = L.getContext('2d');
   masonry(l, box(0, 0, W, 488), { bw: 66, bh: 34, col: '#9a8f82', seed: 71, vary: 0.1 });
   cobbles(l, 0, 486, W, 234, { col: '#8a7c6e', rows: 7, seed: 72, curve: 1.4 });
   wash(l, box(0, 88, W, 28), '#4a3424', { dabs: 24, dw: 90, dh: 5, seed: 73, vary: 0.2 });
   wash(l, box(0, 480, W, 10), '#6b5a4c', { dabs: 10, seed: 74 });
-  // the way out to the quay
   archPath(l, 52, 486, 84, 214);
   const dg = l.createLinearGradient(0, 272, 0, 486);
   dg.addColorStop(0, '#0d1f44'); dg.addColorStop(1, '#3a7f96');
@@ -665,7 +665,6 @@ function paintFoundry(c, st) {
   l.lineWidth = 12;
   l.strokeStyle = '#c9bda8';
   l.stroke();
-  // acoustic resonance rack: bronze rods, one hook empty
   l.fillStyle = '#3d2a1c';
   l.fillRect(150, 186, 8, 200); l.fillRect(322, 186, 8, 200); l.fillRect(144, 190, 192, 9); l.fillRect(144, 372, 192, 8);
   [176, 200, 224, 248, 272].forEach((x, i) => {
@@ -676,10 +675,8 @@ function paintFoundry(c, st) {
   });
   l.fillStyle = '#e9dfc4';
   l.fillRect(292, 199, 22, 13);
-  // the apprentice's slate
   wash(l, box(788, 192, 172, 168), '#3d2c22', { dabs: 8, seed: 85 });
   wash(l, box(796, 200, 156, 152), '#2c3b3c', { dabs: 14, dw: 30, dh: 10, seed: 86, vary: 0.08 });
-  // clockmaker's workbench
   wash(l, [[98, 452], [452, 452], [466, 476], [86, 476]], '#7a5636', { dabs: 16, dw: 60, dh: 5, seed: 87, vary: 0.2 });
   wash(l, box(98, 476, 356, 56), '#5a3d27', { dabs: 12, seed: 88, vary: 0.15 });
   l.fillStyle = '#2e1f14';
@@ -706,7 +703,6 @@ function paintFoundry(c, st) {
   l.fillStyle = '#b58a44';
   l.fillRect(292, 430, 16, 22); l.fillRect(286, 450, 28, 4);
   wash(l, [[290, 406], [310, 406], [307, 430], [293, 430]], '#ffd98a', { dabs: 2, seed: 89, edge: 0.4 });
-  // the forge
   masonry(l, [[1008, 488], [1008, 252], [1056, 150], [1262, 150], [1280, 252], [1280, 488]], { bw: 50, bh: 26, col: '#a39484', seed: 90 });
   archPath(l, 1130, 488, 172, 176);
   const fg = l.createLinearGradient(0, 312, 0, 488);
@@ -720,7 +716,6 @@ function paintFoundry(c, st) {
   l.stroke();
   wash(l, box(1040, 492, 200, 20), '#8a7a6a', { dabs: 8, seed: 92 });
   wash(l, [[950, 506], [1022, 506], [1010, 520], [996, 520], [1000, 544], [972, 544], [976, 520], [962, 520]], '#2e3038', { dabs: 8, dw: 14, dh: 4, seed: 93, vary: 0.2 });
-  // sea-chest body (its lid is drawn live)
   wash(l, box(770, 512, 162, 60), '#5d4230', { dabs: 14, dw: 40, dh: 5, seed: 94, vary: 0.2 });
   l.fillStyle = '#26262e';
   for (const x of [786, 846, 906]) l.fillRect(x, 512, 9, 60);
@@ -731,7 +726,6 @@ function paintFoundry(c, st) {
   l.fillRect(848, 528, 6, 8);
   grade(l, '#b494a0', '#a47c84');
   c.drawImage(L, 0, 0);
-  // lights: the forge, the bench lamp, cold night at the door
   glow(c, 1130, 430, 540, '#ff7a22', 0.7, 'screen');
   glow(c, 640, 330, 460, '#ff9a40', 0.22, 'screen');
   glow(c, 1130, 580, 430, '#ff8a30', 0.5, 'screen', 130);
@@ -742,7 +736,6 @@ function paintFoundry(c, st) {
   glow(c, 150, 300, 580, '#16244e', 0.5, 'multiply');
   glow(c, 640, 250, 280, '#ff9a40', 0.18, 'screen');
   glow(c, 872, 276, 140, '#ffb060', 0.22, 'screen');
-  // the apprentice's chalk
   c.save();
   c.translate(802, 220);
   c.rotate(-0.03);
@@ -762,25 +755,24 @@ function paintFoundry(c, st) {
   vignette(c, 0.55);
 }
 
-// ------------------------------------------------------------------ 3. Sunken Cistern & Prism Vault
+// ---- 3. Sunken Cistern & Prism Vault
 function paintCistern(c, st) {
   const drained = !!(st.flags ?? {}).drained, r = makeRng(31), L = layer(), l = L.getContext('2d');
   wash(l, box(0, 0, W, 176), '#3b465e', { dabs: 30, seed: 101 });
   masonry(l, box(0, 150, W, 362), { bw: 70, bh: 36, col: '#9aa6a4', seed: 102, vary: 0.1 });
   l.strokeStyle = '#5d6884';
   l.lineWidth = 11;
-  for (const x of [380, 770, 1120]) {
+  for (const x of [330, 910, 1120]) {
     l.beginPath(); l.moveTo(x, 166); l.quadraticCurveTo(x - 60, 44, x - 250, 0); l.moveTo(x, 166); l.quadraticCurveTo(x + 60, 44, x + 250, 0); l.stroke();
   }
-  for (const x of [238, 575, 945, 1200]) { archStroke(l, x, 510, 250, 336); l.lineWidth = 12; l.strokeStyle = '#bcc6c0'; l.stroke(); }
+  for (const [x, w] of [[165, 250], [1015, 180]]) { archStroke(l, x, 510, w, 336); l.lineWidth = 12; l.strokeStyle = '#bcc6c0'; l.stroke(); }
   cobbles(l, 0, 506, W, 214, { col: '#8395a1', rows: 7, seed: 103, curve: 1.4 });
-  for (const x of [380, 770, 1120]) {
+  for (const x of [330, 910, 1120]) {
     wash(l, box(x - 18, 176, 36, 330), '#b6c0bb', { dabs: 20, dw: 8, dh: 40, seed: 110 + x, ang: 1.5, vary: 0.12 });
     wash(l, box(x - 18, 176, 12, 330), '#27304e', { a: 0.35, dabs: 8, seed: 111 + x, edge: 0 });
     wash(l, box(x - 28, 160, 56, 20), '#c9d2cc', { dabs: 5, seed: 112 + x });
     wash(l, box(x - 30, 500, 60, 22), '#c9d2cc', { dabs: 5, seed: 113 + x });
   }
-  // stairs up to the quay (left) and the air valve
   for (let i = 0; i < 5; i++) {
     l.fillStyle = tone('#b9c6c8', -i * 0.06);
     l.fillRect(0, 520 - i * 14, 120 - i * 22, 8);
@@ -791,14 +783,13 @@ function paintCistern(c, st) {
   l.fillRect(142, 150, 16, 160);
   wash(l, blob(150, 330, 20, 20, 12, 0.08, 114), '#6f8a80', { dabs: 8, dw: 6, dh: 6, seed: 114, vary: 0.25 });
   for (let i = 0; i < 14; i++) { l.fillStyle = tone('#5fd0a8', 0, 0.3 + r() * 0.4); l.beginPath(); l.arc(150 + (r() - 0.5) * 40, 330 + (r() - 0.5) * 40, 1.5 + r() * 3, 0, TAU); l.fill(); }
-  // the carved story mural
-  wash(l, box(420, 196, 310, 138), '#7c8a89', { dabs: 12, seed: 106 });
+  wash(l, box(360, 196, 520, 138), '#7c8a89', { dabs: 16, seed: 106 });
   l.strokeStyle = '#c8d1ca';
   l.lineWidth = 3;
-  l.strokeRect(426, 202, 298, 126);
+  l.strokeRect(366, 202, 508, 126);
   ['gull', 'anchor', 'moon'].forEach((k, i) => {
-    const x = 478 + i * 98;
-    glyph(l, k, x, 238, 1.5, '#e2ebe3');
+    const x = 450 + i * 170;
+    glyph(l, k, x, 238, 1.7, '#e2ebe3');
     l.strokeStyle = '#e2ebe3';
     l.lineWidth = 2;
     if (i === 1) {
@@ -811,20 +802,17 @@ function paintCistern(c, st) {
       for (let a = 0; a < 5; a++) { const an = Math.PI + (a + 0.5) * 0.628; l.beginPath(); l.moveTo(sx + Math.cos(an) * 14, 290 + Math.sin(an) * 14); l.lineTo(sx + Math.cos(an) * 20, 290 + Math.sin(an) * 20); l.stroke(); }
     }
   });
-  // the vault's light-lock door
   const [vx, vy] = CISTERN.vault;
   wash(l, blob(vx, vy, 70, 70, 24, 0.01, 115), '#5d401c', { dabs: 12, seed: 115, vary: 0.2, edge: 0.5 });
   wash(l, blob(vx, vy, 60, 60, 24, 0.01, 116), '#8f6d3a', { dabs: 16, dw: 18, dh: 8, seed: 116, vary: 0.22, edge: 0.3 });
   l.fillStyle = '#d0a04e';
   for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; l.beginPath(); l.arc(vx + Math.cos(a) * 65, vy + Math.sin(a) * 65, 2.6, 0, TAU); l.fill(); }
-  // mirror plinths with their glyph plaques
   CISTERN.mirrors.forEach(([x, y], i) => {
     masonry(l, box(x - 22, y + 36, 44, 96), { bw: 22, bh: 16, col: '#a9b5b2', seed: 117 + i });
     wash(l, box(x - 27, y + 30, 54, 10), '#c9d2cc', { dabs: 4, seed: 120 + i });
     wash(l, box(x - 11, y + 62, 22, 26), '#6b4a22', { dabs: 3, seed: 123 + i, edge: 0.4 });
     glyph(l, ['gull', 'anchor', 'moon'][i], x, y + 75, 0.8, '#e8c070');
   });
-  // the drowned surveyor's satchel
   wash(l, [[1100, 566], [1152, 560], [1160, 596], [1104, 602]], '#6f4c31', { dabs: 10, dw: 14, dh: 6, seed: 126, vary: 0.2 });
   wash(l, [[1100, 566], [1152, 560], [1156, 578], [1104, 584]], '#86603c', { dabs: 6, dw: 14, dh: 5, seed: 127, vary: 0.2 });
   l.fillStyle = '#d0a04e';
@@ -832,7 +820,6 @@ function paintCistern(c, st) {
   l.strokeStyle = '#4a3220';
   l.lineWidth = 3;
   l.beginPath(); l.moveTo(1104, 568); l.quadraticCurveTo(1086, 540, 1118, 530); l.stroke();
-  // tide-pool, or the flood over everything
   const [px, py, rx, ry] = CISTERN.pool;
   if (drained) {
     wash(l, blob(px, py, rx + 16, ry + 10, 26, 0.04, 107), '#bccac7', { dabs: 16, seed: 107 });
@@ -864,13 +851,13 @@ function paintCistern(c, st) {
   if (drained) { glow(c, px, py, rx, '#8ffff0', 0.55, 'screen', ry); reflect(c, 640, 540, 700, 420, '#2fe6d0', 0.3); glow(c, 575, 262, 210, '#7fe8dc', 0.2, 'screen'); }
   else glow(c, 640, 470, 640, '#3fd8cc', 0.35, 'screen', 90);
   c.save();
-  c.font = `600 13px ${FONT}`;
+  c.font = `600 14px ${FONT}`;
   c.textAlign = 'center';
   ['GULL · DAWN', 'ANCHOR · NOON', 'MOON · DUSK'].forEach((s, i) => {
-    c.fillStyle = 'rgba(10,24,34,0.7)';
-    c.fillText(s, 479 + i * 98, 319);
-    c.fillStyle = 'rgba(232,240,232,0.9)';
-    c.fillText(s, 478 + i * 98, 318);
+    c.fillStyle = 'rgba(10,24,34,0.75)';
+    c.fillText(s, 451 + i * 170, 319);
+    c.fillStyle = 'rgba(236,244,236,0.95)';
+    c.fillText(s, 450 + i * 170, 318);
   });
   c.restore();
   mottle(c, 7, '#ffffff', 0.05);
@@ -954,10 +941,9 @@ export function drawVault(c, open, t, hasPrism) {
   if (open <= 0.02) glow(c, x, y, 40 + Math.sin(t * 2) * 6, '#9fe8e0', 0.35, 'screen');
 }
 
-// ------------------------------------------------------------------ 4. Lantern Belfry
+// ---- 4. Lantern Belfry
 function paintBelfry(c, st) {
   const dawn = !!(st.flags ?? {}).dawn, r = makeRng(41);
-  // the panorama over Veyra Harbor (final colours)
   const g = c.createLinearGradient(0, 100, 0, 400);
   if (dawn) { g.addColorStop(0, '#2c3f78'); g.addColorStop(0.45, '#b8788e'); g.addColorStop(0.8, '#ffb47a'); g.addColorStop(1, '#ffe6a8'); }
   else { g.addColorStop(0, '#0c1432'); g.addColorStop(0.5, '#1e3462'); g.addColorStop(1, '#44698f'); }
@@ -971,9 +957,22 @@ function paintBelfry(c, st) {
     wash(c, blob(x + 12, y + ry * 0.5, rx * 0.8, ry * 0.36, 14, 0.3, 150 + i), cc[1], { a: 0.42, dabs: 12, dw: 60, dh: 7, seed: 160 + i, edge: 0, smooth: true });
   });
   if (!dawn) {
-    c.strokeStyle = 'rgba(225,238,255,0.85)';
-    c.lineWidth = 2.5;
-    c.beginPath(); c.moveTo(330, 150); c.lineTo(318, 200); c.lineTo(336, 214); c.lineTo(322, 272); c.moveTo(336, 214); c.lineTo(352, 250); c.stroke();
+    const bolt = (pts, w, a) => {
+      c.strokeStyle = `rgba(214,230,255,${a})`;
+      c.lineWidth = w;
+      c.lineJoin = c.lineCap = 'round';
+      c.beginPath();
+      pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+      c.stroke();
+    };
+    const fork = [[330, 132], [323, 158], [335, 176], [319, 204], [329, 224], [313, 258], [318, 296]];
+    glow(c, 324, 168, 170, '#a8c4ff', 0.42, 'screen', 76);
+    bolt(fork, 10, 0.1);
+    bolt(fork, 5, 0.26);
+    bolt(fork, 1.7, 0.92);
+    bolt([[335, 176], [353, 198], [349, 222], [366, 248]], 1.1, 0.62);
+    bolt([[319, 204], [301, 228], [297, 258]], 1, 0.5);
+    bolt([[329, 224], [345, 246], [342, 274]], 0.9, 0.45);
   }
   const sg = c.createLinearGradient(0, 392, 0, 500);
   sg.addColorStop(0, dawn ? '#f0a878' : '#27496a'); sg.addColorStop(1, dawn ? '#5a6f9a' : '#0e2238');
@@ -1017,7 +1016,6 @@ function paintBelfry(c, st) {
   l.setLineDash([]);
   wash(l, [[0, 520], [118, 520], [118, 720], [0, 720]], '#1c1410', { dabs: 8, seed: 180 });
   for (let i = 0; i < 4; i++) { l.fillStyle = tone('#9a8468', -i * 0.14); l.fillRect(0, 532 + i * 26, 118 - i * 20, 9); }
-  // the escapement's bronze frame
   for (const s of [-1, 1]) {
     const x = 640 + s * 112;
     wash(l, [[x - 16, 506], [x - 9, 252], [x + 9, 252], [x + 16, 506]], '#8f6d3a', { dabs: 12, dw: 6, dh: 40, seed: 181 + s, ang: 1.5, vary: 0.2 });
@@ -1053,7 +1051,7 @@ export function drawShutter(c, side, open) {
   c.fillRect(xs, 100, w * 0.3, 346);
 }
 
-// ------------------------------------------------------------------ dynamic props
+// ---- dynamic props
 /** The suspended bronze tide-bell; `swing` in radians, `clapper` when its clapper is fitted. */
 export function drawBell(c, swing, clapper) {
   c.save();
@@ -1110,7 +1108,7 @@ export function drawRackFork(c) {
   c.lineCap = 'round';
   c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 34); c.moveTo(x - 8, y + 34); c.lineTo(x + 8, y + 34); c.moveTo(x - 8, y + 34); c.lineTo(x - 8, y + 84); c.moveTo(x + 8, y + 34); c.lineTo(x + 8, y + 84); c.stroke();
 }
-export function drawGreatWheel(c, ang, anchor, prism, t, running) {
+export function drawGreatWheel(c, ang, anchor, prism, t, running, lit = false) {
   const [x, y, r] = BELFRY.wheel;
   c.save();
   c.translate(x, y);
@@ -1130,7 +1128,6 @@ export function drawGreatWheel(c, ang, anchor, prism, t, running) {
   c.fillStyle = '#d0a04e';
   c.beginPath(); c.arc(0, 0, 15, 0, TAU); c.fill();
   c.restore();
-  // the anchor (pallet fork) rocks above the wheel
   const rock = running ? Math.sin(t * 5) * 0.16 : 0.3;
   if (anchor) {
     c.save();
@@ -1147,17 +1144,31 @@ export function drawGreatWheel(c, ang, anchor, prism, t, running) {
     c.beginPath(); c.arc(0, 0, 9, 0, TAU); c.fill();
     c.restore();
   }
-  // the prism cradle
   const [cx, cy] = BELFRY.cradle;
   c.strokeStyle = '#b58a44';
   c.lineWidth = 5;
   c.lineCap = 'round';
   c.beginPath(); c.moveTo(cx - 20, cy + 30); c.lineTo(cx - 26, cy - 4); c.moveTo(cx + 20, cy + 30); c.lineTo(cx + 26, cy - 4); c.moveTo(cx - 24, cy + 30); c.lineTo(cx + 24, cy + 30); c.stroke();
   if (prism) {
-    glow(c, cx, cy, prism > 0.5 ? 120 : 60, '#ffb040', 0.7, 'screen');
+    glow(c, cx, cy, lit ? 120 : 50, '#ffb040', 0.7, 'screen');
     wash(c, [[cx, cy - 36], [cx + 14, cy - 16], [cx + 11, cy + 12], [cx, cy + 20], [cx - 11, cy + 12], [cx - 14, cy - 16]], '#ffb648', { dabs: 8, dw: 5, dh: 10, seed: 310, vary: 0.15, edge: 0.5, ang: 1.5 });
     c.fillStyle = 'rgba(255,250,220,0.8)';
     c.beginPath(); c.moveTo(cx - 9, cy - 16); c.lineTo(cx - 2, cy - 29); c.lineTo(cx - 2, cy + 7); c.lineTo(cx - 9, cy + 2); c.fill();
+  }
+  if (prism && lit) {
+    // the seated prism throws the lantern's light out through the turning wheel and the window bays
+    c.save();
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU + t * 0.12 + Math.sin(i * 2.1) * 0.22, len = 400 + 170 * Math.sin(i * 1.7 + t * 0.5), wd = 0.075 + 0.035 * Math.sin(i * 3.3);
+      const g = c.createLinearGradient(cx, cy, cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+      g.addColorStop(0, 'rgba(255,216,140,0.36)');
+      g.addColorStop(0.45, 'rgba(255,190,110,0.13)');
+      g.addColorStop(1, 'rgba(255,180,100,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a - wd) * len, cy + Math.sin(a - wd) * len); c.lineTo(cx + Math.cos(a + wd) * len, cy + Math.sin(a + wd) * len); c.closePath(); c.fill();
+    }
+    c.restore();
   }
 }
 /** The great lantern's lens and, when the shutters are open, its beam across the room. */
@@ -1200,12 +1211,12 @@ export function drawCrank(c, ang, handle) {
   if (!handle) { c.fillStyle = '#1a1410'; c.fillRect(x - 4, y - 4, 8, 8); }
 }
 
-// ------------------------------------------------------------------ room dispatch
+// ---- room dispatch
 const PAINTERS = { quay: paintQuay, foundry: paintFoundry, cistern: paintCistern, belfry: paintBelfry };
 const cache = new Map();
 /** The cached backdrop for a room in its current story state. */
 export function paintRoom(id, st) {
-  const f = st.flags ?? {}, key = `${id}:${f.lockOpen ? 1 : 0}${f.drained ? 1 : 0}${f.dawn ? 1 : 0}`;
+  const f = st.flags ?? {}, key = `${id}:${id === 'quay' ? +!!f.lockOpen : id === 'cistern' ? +!!f.drained : id === 'belfry' ? +!!f.dawn : 0}`;
   let cv = cache.get(key);
   if (!cv) {
     cv = layer();

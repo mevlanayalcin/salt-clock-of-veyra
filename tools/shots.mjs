@@ -22,6 +22,8 @@ const act = async (id, { item = null, at = null } = {}) => {
   await page.sleep(80);
   await settle();
 };
+/** Pick a dialogue choice by its position in the menu. */
+const choose = async (i) => { await settle(); await page.click(430, (await ev('veyra.choiceY')) + i * 36 + 17); await page.sleep(60); await settle(); };
 const snap = async (name) => {
   await page.sleep(400);
   await page.shot(`${out}/${name}`, { format: 'jpeg', quality: QUALITY });
@@ -38,17 +40,25 @@ try {
   await page.sleep(100);
   await settle();
 
-  // 01 — cover: the quay with two items, the bottle clue on the plate, hotspots revealed, cursor on the clock
+  // 01 — cover: three gleaming items in the strip, Orlov's memory-aware line on the plate, compass-star
+  // glints on every hotspot, the cursor on the Salt Clock, Maren clear of the wheel and of Orlov
+  await act('orlov');
+  await choose(6);
   await act('skiff');
   await act('arch');
   await act('bench');
   await act('rack');
   await act('fdoor');
-  await act('sluice', { item: 'winch' });
+  await page.waitFor('!veyra.card', { timeout: 15000, label: 'room card fades' });
+  await page.click(885, 407);
+  await line("You've got the skiff's handle");
   await page.key('h');
-  await page.move(470, 250);
+  await page.move(520, 300);
   await snap('01-quay-cover.jpg');
   await page.key('h');
+  await page.key(' ');
+  await choose(6);
+  await act('sluice', { item: 'winch' });
 
   // 02 — foundry: the fork on the bell, with the clapper fitted and three items in the strip
   await act('steps');
@@ -64,14 +74,18 @@ try {
   await snap('02-foundry-puzzle.jpg');
   await settle();
 
-  // 03 — cistern: the gull mirror takes the light, and Maren remembers the bell
+  // 03 — cistern: the light travels on to the Anchor mirror, and Maren remembers the bell
   await act('fdoor');
   await act('steps');
   await act('mirror0');
+  await act('mirror1');
+  await page.click(640, 410);
+  await line('The anchor mirror turns');
+  await page.key(' ', { count: 2 });
+  await line('The crystal catches');
   await page.move(650, 400);
   await snap('03-cistern-memory.jpg');
-  await act('mirror1');
-  await act('mirror1');
+  await settle();
   await act('mirror2');
   await act('mirror2');
   await act('vault');
@@ -92,7 +106,7 @@ try {
   console.log('console errors:', page.errors.length, 'exceptions:', page.exceptions.length, 'requests:', page.requests.length);
   if (page.errors.length || page.exceptions.length) { console.log(page.errors, page.exceptions); process.exitCode = 1; }
 } catch (e) {
-  console.log('FAILED:', e.message, await ev('({room: veyra.state.room, busy: veyra.busy, inv: veyra.state.inv, flags: veyra.state.flags})').catch(() => null));
+  console.log('FAILED:', e.message, await ev('({room: veyra.state.room, busy: veyra.busy, inv: veyra.state.inv, mirrors: veyra.state.mirrors, seen: veyra.state.seen, plate: veyra.plate && veyra.plate.text, flags: veyra.state.flags})').catch(() => null));
   console.log(page.errors, page.exceptions);
   process.exitCode = 1;
 } finally {

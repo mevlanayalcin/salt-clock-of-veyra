@@ -93,7 +93,7 @@ function useHotspot(hs, item, hurry, look = false) {
     const cx = hs.hit[0] + hs.hit[2] / 2, cy = hs.hit[1] + hs.hit[3] / 2;
     if (Math.abs(cx - m.x) > 4) m.face = cx < m.x ? -1 : 1;
     m.aim = Math.max(0.4, Math.min(2.5, Math.atan2(Math.abs(cx - m.x), m.y - 138 * m.scale - cy)));
-    m.poseT = 0.9;
+    m.poseT = item ? 2.6 : 0.9;
     run(look ? inspect(game, hs) : interact(game, hs, item));
   };
   walkTo(m, hs.stand[0], hs.stand[1], hurry, room);

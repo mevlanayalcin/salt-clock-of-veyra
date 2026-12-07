@@ -72,17 +72,17 @@ function drawPlate(c, g, t) {
   const p = g.plate;
   if (!p || g.mode === 'title') return 0;
   const note = p.who === 'note';
-  c.font = `${note ? 'italic ' : ''}27px ${FONT}`;
-  const lines = wrapText(c, p.text, TEXT_W), h = 34 + lines.length * 34, y = 10;
+  c.font = `${note ? 'italic ' : ''}26px ${FONT}`;
+  const lines = wrapText(c, p.text, TEXT_W), h = 32 + lines.length * 32, y = 8;
   c.save();
   c.globalAlpha = p.linger > 0 && !g.busy ? Math.min(1, p.linger) : 1;
   panel(c, PLATE_X, y, PLATE_W, h);
   if (!note) {
     c.letterSpacing = '3px';
-    label(c, SPEAKER[p.who], PLATE_X + 40, y + 25, 15, '#e8b45a', 'left', false, 600);
+    label(c, SPEAKER[p.who], PLATE_X + 40, y + 24, 15, '#e8b45a', 'left', false, 600);
     c.letterSpacing = '0px';
   }
-  c.font = `${note ? 'italic ' : ''}27px ${FONT}`;
+  c.font = `${note ? 'italic ' : ''}26px ${FONT}`;
   c.textAlign = 'left';
   c.fillStyle = note ? '#cfd9ea' : '#fff1d6';
   const shown = p.text.slice(0, Math.floor(p.shown));
@@ -90,7 +90,7 @@ function drawPlate(c, g, t) {
   lines.forEach((line, i) => {
     const part = line.slice(0, Math.max(0, left));
     left -= line.length;
-    c.fillText(part, PLATE_X + 40, y + 56 + i * 34);
+    c.fillText(part, PLATE_X + 40, y + 54 + i * 32);
   });
   if (g.busy && p.shown >= p.text.length && Math.sin(t * 6) > -0.3) {
     c.fillStyle = '#ffc46a';
@@ -129,7 +129,7 @@ function drawStrip(c, g, t) {
     c.strokeStyle = held ? '#ffc46a' : 'rgba(201,153,74,0.65)';
     c.lineWidth = held ? 3 : 1.5;
     c.stroke();
-    if (id) drawItemIcon(c, id, x + 46, SLOT_Y + 50, 1.2);
+    if (id) drawItemIcon(c, id, x + 46, SLOT_Y + 50, 1.32);
     label(c, String(i + 1), x + 8, SLOT_Y + 18, 13, 'rgba(255,220,160,0.6)');
   }
   c.letterSpacing = '2px';
@@ -156,11 +156,14 @@ function drawMarks(c, g, t) {
       const a = hot || foc ? 1 : 0.6 + 0.25 * Math.sin(t * 3 + i);
       if (hot || foc) glow(c, cx, cy, Math.max(w, hh) * 0.8, '#ffb85a', 0.24, 'screen', hh * 0.8);
       c.save();
+      c.beginPath(); c.ellipse(cx, cy, w / 2 + 6, hh / 2 + 6, 0, 0, TAU);
+      c.fillStyle = `rgba(255,184,90,${hot || foc ? 0.16 : 0.09})`;
+      c.fill();
       c.strokeStyle = `rgba(255,196,110,${a})`;
-      c.lineWidth = hot || foc ? 3.5 : 2.5;
-      c.setLineDash(hot || foc ? [18, 6] : [9, 8]);
+      c.lineWidth = hot || foc ? 3.5 : 3;
+      c.setLineDash(hot || foc ? [18, 6] : [10, 7]);
       c.lineDashOffset = -t * 16;
-      c.beginPath(); c.ellipse(cx, cy, w / 2 + 6, hh / 2 + 6, 0, 0, TAU); c.stroke();
+      c.stroke();
       c.restore();
       sparkle(c, x + w - 2, y + 8, hot || foc ? 14 : 10, a);
       sparkle(c, x + 6, y + hh - 6, hot || foc ? 9 : 6, a * 0.8);

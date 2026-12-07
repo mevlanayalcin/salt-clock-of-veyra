@@ -127,6 +127,7 @@ const REPLIES = {
 /** Orlov's opening lines; what he has noticed about Maren decides which ones. */
 export function orlovGreeting(st) {
   if (!st.ledger.talks) return FIRST;
+  if (f(st, 'dawn')) return ['There it is. The count. I had forgotten how it sounds.', 'Go on up and watch it, Maren. Somebody should.'];
   if (f(st, 'bellRung')) return ['There she is. I heard it from here: the true note. The tower\'s lock will have heard it too.'];
   if (f(st, 'drained')) return ['I heard the cistern glug from here. Half the gulls in Veyra went up at once.'];
   if (f(st, 'sluiceOpen') || f(st, 'valveOpen')) return ["You've been busy. I can hear it in the stones."];

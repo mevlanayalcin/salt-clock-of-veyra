@@ -44,10 +44,6 @@ export function shade(hex, l = 0) {
   const [r, g, b] = rgb(hex);
   return '#' + [r, g, b].map((v) => lift(v, l).toString(16).padStart(2, '0')).join('');
 }
-export function mix(h1, h2, t, a = 1) {
-  const A = rgb(h1), B = rgb(h2);
-  return `rgba(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')},${a})`;
-}
 
 // ------------------------------------------------------------------ shapes
 export const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
@@ -546,6 +542,7 @@ function paintQuay(c, st) {
   mottle(c, 5, '#ffffff', 0.05);
   grain(c, 0.5);
   vignette(c, 0.5);
+  glow(c, 104, 606, 230, '#2fe0c8', 0.5, 'screen', 130);
 }
 
 /** The Salt Clock's dial: bronze bezel, luminous amber face, hour ticks and a tide sub-dial. */
@@ -1031,8 +1028,9 @@ function paintBelfry(c, st) {
   wash(l, box(720, 300, 12, 110), '#6b4a22', { dabs: 4, seed: 186 });
   grade(l, dawn ? '#a890a0' : '#6f7fb8', dawn ? '#b89a94' : '#7a86bc');
   c.drawImage(L, 0, 0);
-  glow(c, 150, 300, 400, '#ffb85a', 0.7, 'screen');
+  glow(c, 150, 300, 250, '#ffb85a', 0.65, 'screen');
   glow(c, 150, 300, 90, '#fff0c0', 0.6, 'screen');
+  glow(c, 640, 394, 560, '#5f9fc0', 0.3, 'screen', 56);
   glow(c, 150, 560, 240, '#ffb85a', 0.3, 'screen', 70);
   glow(c, 60, 600, 150, '#ff9a3a', 0.4, 'screen', 110);
   if (dawn) { glow(c, 640, 400, 760, '#ffb070', 0.5, 'screen', 300); reflect(c, 640, 500, 700, 520, '#ffc27a', 0.45); }

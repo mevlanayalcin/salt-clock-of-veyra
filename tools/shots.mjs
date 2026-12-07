@@ -1,0 +1,100 @@
+// Plays the game with real mouse and keyboard input in headless Chrome and captures the four screenshots
+// at the moments that show each room's puzzle. Output: screenshots/01..04 (JPEG, 1280x720).
+import { mkdirSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { openGame } from './cdp.mjs';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const out = `${root}screenshots`;
+mkdirSync(out, { recursive: true });
+const QUALITY = Number(process.env.SHOT_QUALITY ?? 84);
+const { page, close } = await openGame(`${root}game`);
+const ev = (x) => page.eval(x);
+const idle = () => page.waitFor('!veyra.maren.moving && veyra.fade === 0', { timeout: 40000 });
+const skip = async () => { for (let i = 0; i < 800 && (await ev('veyra.busy && !veyra.choices')); i++) { await page.key(' '); await page.sleep(25); } };
+const settle = async () => { for (let i = 0; i < 40; i++) { await idle(); await skip(); if (await ev('!veyra.busy || !!veyra.choices')) return; } };
+const centre = (id) => ev(`(() => { const h = veyra.rooms[veyra.state.room].hotspots.find((h) => h.id === ${JSON.stringify(id)}); return [h.hit[0] + h.hit[2] / 2, h.hit[1] + h.hit[3] / 2]; })()`);
+const hold = async (item) => { const i = await ev(`veyra.state.inv.indexOf(${JSON.stringify(item)})`); if (i < 0) throw new Error(`not carrying ${item}`); await page.click(329 + i * 106 + 46, 667); await page.sleep(40); };
+const act = async (id, { item = null, at = null } = {}) => {
+  if (item) await hold(item);
+  const [x, y] = at ?? (await centre(id));
+  await page.click(x, y);
+  await page.sleep(80);
+  await settle();
+};
+const snap = async (name) => {
+  await page.sleep(400);
+  await page.shot(`${out}/${name}`, { format: 'jpeg', quality: QUALITY });
+  const n = statSync(`${out}/${name}`).size;
+  console.log(`${name}  ${n} bytes  ${n < 240 * 1024 ? 'OK' : 'TOO BIG'}`);
+  if (n >= 240 * 1024) process.exitCode = 1;
+};
+/** Wait until a line that starts with `text` is fully typed on the plate. */
+const line = (text) => page.waitFor(`veyra.plate && veyra.plate.text.startsWith(${JSON.stringify(text)}) && veyra.plate.shown >= veyra.plate.text.length`, { timeout: 30000, label: text });
+
+try {
+  await page.waitFor('window.veyra && veyra.t > 0.2');
+  await page.click(640, 420);
+  await page.sleep(100);
+  await settle();
+
+  // 01 — cover: the quay with two items, the bottle clue on the plate, hotspots revealed, cursor on the clock
+  await act('skiff');
+  await act('arch');
+  await act('bench');
+  await act('rack');
+  await act('fdoor');
+  await act('sluice', { item: 'winch' });
+  await page.key('h');
+  await page.move(470, 250);
+  await snap('01-quay-cover.jpg');
+  await page.key('h');
+
+  // 02 — foundry: the fork on the bell, with the clapper fitted and three items in the strip
+  await act('steps');
+  await act('valve', { item: 'oil' });
+  await act('satchel');
+  await act('cstairs');
+  await act('arch');
+  await act('chest', { item: 'key' });
+  await act('bell', { item: 'clapper' });
+  await hold('fork');
+  await page.click(720, 330);
+  await line('I set the fork');
+  await snap('02-foundry-puzzle.jpg');
+  await settle();
+
+  // 03 — cistern: the gull mirror takes the light, and Maren remembers the bell
+  await act('fdoor');
+  await act('steps');
+  await act('mirror0');
+  await page.move(650, 400);
+  await snap('03-cistern-memory.jpg');
+  await act('mirror1');
+  await act('mirror1');
+  await act('mirror2');
+  await act('mirror2');
+  await act('vault');
+
+  // 04 — belfry: the prism goes into the cradle and the Salt Clock restarts
+  await act('cstairs');
+  await act('door');
+  await act('escapement', { item: 'anchor' });
+  await act('crank', { item: 'winch' });
+  await hold('prism');
+  await page.click(660, 310);
+  await line('The Amber Prism drops');
+  await page.key(' ', { count: 2 });
+  await line('The prism catches');
+  await snap('04-belfry-finale.jpg');
+  await settle();
+  console.log('ending reached:', await ev(`veyra.mode === 'ending' && !!veyra.state.flags.ended`));
+  console.log('console errors:', page.errors.length, 'exceptions:', page.exceptions.length, 'requests:', page.requests.length);
+  if (page.errors.length || page.exceptions.length) { console.log(page.errors, page.exceptions); process.exitCode = 1; }
+} catch (e) {
+  console.log('FAILED:', e.message, await ev('({room: veyra.state.room, busy: veyra.busy, inv: veyra.state.inv, flags: veyra.state.flags})').catch(() => null));
+  console.log(page.errors, page.exceptions);
+  process.exitCode = 1;
+} finally {
+  await close();
+}

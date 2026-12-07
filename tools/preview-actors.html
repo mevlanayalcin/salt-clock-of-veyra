@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>actor preview (dev only)</title>
+<link rel="icon" href="data:,">
+<style>body{margin:0;background:#111}canvas{display:block}</style>
+<canvas id="bg" width="1280" height="720"></canvas>
+<script type="module">
+import { paintRoom } from '../game/src/painter.js';
+import { createActor, updateActor, drawActor } from '../game/src/character.js';
+const q = new URLSearchParams(location.search);
+const room = q.get('room') ?? 'quay';
+const spots = { quay: [[520, 580, 1], [884, 508, -1]], foundry: [[560, 560, 1], [1000, 560, -1]], cistern: [[420, 580, 1], [1000, 580, -1]], belfry: [[420, 580, 1], [900, 580, -1]] }[room];
+const bg = document.getElementById('bg'), c = bg.getContext('2d');
+c.drawImage(paintRoom(room, { flags: {} }), 0, 0);
+const clean = document.createElement('canvas');
+clean.width = 1280; clean.height = 720;
+clean.getContext('2d').drawImage(bg, 0, 0);
+const mk = (kind, [x, y, face], pose) => {
+  const a = createActor(kind, x, y);
+  a.face = face;
+  a.scale = 0.74 + 0.26 * ((y - 470) / 134);
+  if (pose) { a.moving = true; a.phase = 1.2; a.poseT = 1; a.aim = 1.5; a.pose = 'talk'; }
+  for (let i = 0; i < 240; i++) updateActor(a, 1 / 60, { walk: [[0, 0], [1280, 0], [1280, 720], [0, 720]], yTop: 470, yBot: 604 });
+  return a;
+};
+const posed = q.get('pose') === '1';
+const actors = { maren: mk('maren', spots[0], posed), orlov: mk('orlov', spots[1], posed) };
+const masks = {};
+for (const [name, a] of Object.entries(actors)) {
+  const cv = document.createElement('canvas');
+  cv.width = 1280; cv.height = 720;
+  drawActor(cv.getContext('2d'), a, 0, 972);
+  masks[name] = cv;
+}
+drawActor(c, actors.maren, 0, 972);
+drawActor(c, actors.orlov, 0, 972);
+Object.assign(window, { actors, masks, bg, clean, ready: true });
+</script>

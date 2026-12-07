@@ -528,8 +528,8 @@ function paintQuay(c, st) {
   glow(c, 615, 452, 90, '#ffb04a', 0.28, 'screen', 24);
   glow(c, 86, 396, 190, '#ff9a3a', 0.5, 'screen', 160);
   glow(c, 110, 500, 150, '#ff9a3a', 0.3, 'screen', 50);
-  glow(c, 972, 420, 240, '#ff8a2a', 0.5, 'screen');
-  glow(c, 972, 560, 230, '#ff8f3a', 0.42, 'screen', 70);
+  glow(c, 972, 420, 260, '#ff8a2a', 0.62, 'screen');
+  glow(c, 972, 560, 250, '#ff8f3a', 0.55, 'screen', 74);
   cone(c, 778, 306, 150, 250, '#ffb85a', 0.3);
   glow(c, 778, 520, 170, '#ffb85a', 0.36, 'screen', 54);
   glow(c, 1120, 380, 130, '#ffb85a', 0.42, 'screen');
